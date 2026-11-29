@@ -2,7 +2,7 @@
 
 > 极简、可自托管、可开源的导航起始页。打开根路径就是导航面板，公开目录 0 框架 JS，个人数据本地优先。
 
-[![CI](https://github.com/luffy/bento-nav/actions/workflows/ci.yml/badge.svg)](https://github.com/luffy/bento-nav/actions/workflows/ci.yml)
+[![CI](https://github.com/placidluffy/bento-nav/actions/workflows/ci.yml/badge.svg)](https://github.com/placidluffy/bento-nav/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Astro](https://img.shields.io/badge/Astro-7-FF5D01?logo=astro&logoColor=white)](https://astro.build)
 [![Vue](https://img.shields.io/badge/Vue-3-42B883?logo=vue.js&logoColor=white)](https://vuejs.org)

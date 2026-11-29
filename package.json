@@ -5,6 +5,14 @@
   "type": "module",
   "description": "极简、可自托管、可开源的导航起始页",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/placidluffy/bento-nav.git"
+  },
+  "bugs": {
+    "url": "https://github.com/placidluffy/bento-nav/issues"
+  },
+  "homepage": "https://github.com/placidluffy/bento-nav#readme",
   "engines": {
     "node": ">=22.23.4"
   },
