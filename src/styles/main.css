@@ -1,0 +1,90 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/inter/index.css';
+@import '@fontsource/jetbrains-mono/400.css';
+@import '@fontsource/jetbrains-mono/600.css';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans:
+    'Inter Variable', -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB',
+    'Microsoft YaHei', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --color-zinc-850: #1f1f23;
+  --color-zinc-925: #111114;
+  --color-zinc-950: #09090b;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  ::selection {
+    background: color-mix(in srgb, #3b82f6 20%, transparent);
+    color: #3b82f6;
+  }
+
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: color-mix(in srgb, #71717a 30%, transparent);
+    border-radius: 9999px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: color-mix(in srgb, #71717a 50%, transparent);
+  }
+}
+
+@layer utilities {
+  .bg-ambient {
+    background-image:
+      radial-gradient(circle at 20% 0%, rgba(59, 130, 246, 0.08) 0%, transparent 45%),
+      radial-gradient(circle at 80% 10%, rgba(139, 92, 246, 0.06) 0%, transparent 40%);
+  }
+
+  .dark .bg-ambient {
+    background-image:
+      radial-gradient(circle at 20% 0%, rgba(59, 130, 246, 0.12) 0%, transparent 45%),
+      radial-gradient(circle at 80% 10%, rgba(168, 85, 247, 0.08) 0%, transparent 40%);
+  }
+
+  .glass-card {
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    transition:
+      transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 0.2s ease,
+      background-color 0.2s ease,
+      box-shadow 0.2s ease;
+  }
+
+  .glass-card:hover {
+    transform: translateY(-2px);
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  .dragging {
+    opacity: 0.45;
+    transform: scale(0.98);
+  }
+}

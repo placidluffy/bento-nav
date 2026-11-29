@@ -1,0 +1,17 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import CalendarApp from '@/components/app/CalendarApp.vue';
+---
+
+<BaseLayout
+  title="日历与备忘 · Bento Nav"
+  description="Bento Nav 日历：月历、农历、ISO 周数与当日备忘。数据保存在本地浏览器。"
+  noindex
+>
+  <CalendarApp client:only="vue" />
+  <noscript>
+    <div class="mx-auto max-w-lg p-8 text-center text-sm text-zinc-600">
+      日历需要 JavaScript 才能读取本地备忘，请启用后刷新。
+    </div>
+  </noscript>
+</BaseLayout>

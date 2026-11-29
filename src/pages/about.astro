@@ -1,0 +1,190 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import SiteHeader from '@/components/public/SiteHeader.astro';
+import SiteFooter from '@/components/public/SiteFooter.astro';
+import { REPO_URL, SITE_DESCRIPTION, SITE_NAME } from '@/lib/site';
+
+const schema = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'AboutPage',
+    name: `关于 ${SITE_NAME}`,
+    description: SITE_DESCRIPTION,
+    inLanguage: 'zh-CN',
+  },
+];
+---
+
+<BaseLayout
+  title={`关于与自部署 · ${SITE_NAME}`}
+  description="Bento Nav 的技术栈、部署方式、数据隐私与开源说明。"
+  schema={schema}
+>
+  <SiteHeader />
+
+  <main class="mx-auto w-full max-w-4xl px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
+    <header class="max-w-2xl">
+      <p class="font-mono text-[11px] uppercase tracking-[0.2em] text-blue-600 dark:text-blue-400">
+        About
+      </p>
+      <h1 class="mt-2 text-3xl font-semibold tracking-tight text-zinc-950 sm:text-4xl dark:text-white">
+        关于 Bento Nav
+      </h1>
+      <p class="mt-3 text-sm leading-7 text-zinc-600 dark:text-zinc-400">
+        一个从单文件 HTML
+        起步、重新整理为可维护工程的导航起始页。它的目标不是做一个大而全的门户，而是把每天真正会打开的站点、日程和备忘，收进一个足够快、足够安静的页面。
+      </p>
+    </header>
+
+    <section class="mt-10 grid gap-4 sm:grid-cols-3" aria-label="技术栈">
+      <div class="rounded-2xl border border-zinc-200/85 bg-white/70 p-5 dark:border-zinc-800/90 dark:bg-zinc-900/60">
+        <p class="font-mono text-[10px] uppercase tracking-[0.18em] text-zinc-400">Public</p>
+        <h2 class="mt-1 text-sm font-semibold text-zinc-900 dark:text-zinc-100">Astro 7 静态页</h2>
+        <p class="mt-2 text-xs leading-6 text-zinc-500 dark:text-zinc-400">
+          公开目录与 about 构建期生成 HTML，0 框架 JS，专注 SEO 与首屏速度。
+        </p>
+      </div>
+      <div class="rounded-2xl border border-zinc-200/85 bg-white/70 p-5 dark:border-zinc-800/90 dark:bg-zinc-900/60">
+        <p class="font-mono text-[10px] uppercase tracking-[0.18em] text-zinc-400">App</p>
+        <h2 class="mt-1 text-sm font-semibold text-zinc-900 dark:text-zinc-100">Vue 3 岛</h2>
+        <p class="mt-2 text-xs leading-6 text-zinc-500 dark:text-zinc-400">
+          根路径 / 与 /calendar 使用 client:only 挂载，只加载应用需要的代码。
+        </p>
+      </div>
+      <div class="rounded-2xl border border-zinc-200/85 bg-white/70 p-5 dark:border-zinc-800/90 dark:bg-zinc-900/60">
+        <p class="font-mono text-[10px] uppercase tracking-[0.18em] text-zinc-400">Data</p>
+        <h2 class="mt-1 text-sm font-semibold text-zinc-900 dark:text-zinc-100">
+          localStorage 优先
+        </h2>
+        <p class="mt-2 text-xs leading-6 text-zinc-500 dark:text-zinc-400">
+          无需账号，离线可用；云同步是可选能力，不是启动前提。
+        </p>
+      </div>
+    </section>
+
+    <section class="mt-10" aria-labelledby="deploy-title">
+      <h2
+        id="deploy-title"
+        class="text-xl font-semibold tracking-tight text-zinc-950 dark:text-white"
+      >
+        自部署
+      </h2>
+      <p class="mt-2 text-sm leading-7 text-zinc-600 dark:text-zinc-400">
+        默认静态模式不需要数据库、不需要服务端。构建产物是{' '}
+        <code class="rounded bg-zinc-100 px-1.5 py-0.5 font-mono text-[11px] dark:bg-zinc-800">
+          dist/
+        </code>
+        ，可直接放到 Cloudflare Pages、GitHub Pages、Netlify 或任意 CDN。
+      </p>
+      <pre class="mt-4 overflow-x-auto rounded-2xl border border-zinc-200/85 bg-zinc-950 p-5 text-xs leading-6 text-zinc-200 shadow-inner dark:border-zinc-800"><code># 安装与本地开发
+pnpm install
+pnpm dev
+
+# 静态构建（默认 local 模式）
+PUBLIC_SITE_URL=https://nav.example.com pnpm build
+
+# 云同步模式（需要 Cloudflare KV + token）
+PUBLIC_SYNC_MODE=remote pnpm build</code></pre>
+      <div class="mt-4 overflow-x-auto rounded-2xl border border-zinc-200/85 dark:border-zinc-800/90">
+        <table class="w-full text-left text-xs">
+          <thead class="bg-zinc-50 text-zinc-500 dark:bg-zinc-900/70 dark:text-zinc-400">
+            <tr>
+              <th class="px-4 py-2.5 font-medium">环境变量</th>
+              <th class="px-4 py-2.5 font-medium">说明</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-zinc-200/70 text-zinc-600 dark:divide-zinc-800/70 dark:text-zinc-400">
+            <tr>
+              <td class="px-4 py-2.5 font-mono text-[11px]">PUBLIC_SITE_URL</td>
+              <td class="px-4 py-2.5">线上完整域名，用于 canonical 与 sitemap。</td>
+            </tr>
+            <tr>
+              <td class="px-4 py-2.5 font-mono text-[11px]">PUBLIC_BASE_PATH</td>
+              <td class="px-4 py-2.5">
+                GitHub Pages 项目页子路径，如 <code>/bento-nav/</code>。
+              </td>
+            </tr>
+            <tr>
+              <td class="px-4 py-2.5 font-mono text-[11px]">PUBLIC_SYNC_MODE</td>
+              <td class="px-4 py-2.5">
+                <code>local</code>（默认）或 <code>remote</code>。
+              </td>
+            </tr>
+            <tr>
+              <td class="px-4 py-2.5 font-mono text-[11px]">SYNC_TOKEN</td>
+              <td class="px-4 py-2.5">remote 模式的服务端令牌；不提交到仓库。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="mt-10" aria-labelledby="privacy-title">
+      <h2
+        id="privacy-title"
+        class="text-xl font-semibold tracking-tight text-zinc-950 dark:text-white"
+      >
+        数据与隐私
+      </h2>
+      <ul class="mt-3 space-y-2 text-sm leading-7 text-zinc-600 dark:text-zinc-400">
+        <li>书签、分类、日历备忘默认只写入当前浏览器的 localStorage，不会自动上传。</li>
+        <li>
+          公开目录来自仓库里的 JSON；
+          <code class="rounded bg-zinc-100 px-1 py-0.5 font-mono text-[11px] dark:bg-zinc-800">
+            /app
+          </code>{' '}
+          与{' '}
+          <code class="rounded bg-zinc-100 px-1 py-0.5 font-mono text-[11px] dark:bg-zinc-800">
+            /calendar
+          </code>{' '}
+          标记 noindex。
+        </li>
+        <li>站点图标通过 Google favicon 服务获取；如介意可改用自定义图标 URL。</li>
+        <li>
+          开启 remote 同步后，数据会发送到你配置的 API；令牌保存在本地，请使用独立、可撤销的 token。
+        </li>
+      </ul>
+    </section>
+
+    <section class="mt-10" aria-labelledby="migrate-title">
+      <h2
+        id="migrate-title"
+        class="text-xl font-semibold tracking-tight text-zinc-950 dark:text-white"
+      >
+        从旧单文件版迁移
+      </h2>
+      <p class="mt-2 text-sm leading-7 text-zinc-600 dark:text-zinc-400">
+        新旧版本共用 localStorage
+        key，正常升级会自动读取旧数据。也可以在应用右上角的“配置”里导入旧版导出的
+        JSON；导入前会做结构校验，非法数据不会覆盖当前内容。
+      </p>
+    </section>
+
+    <section class="mt-10 rounded-2xl border border-zinc-200/85 bg-white/70 p-6 dark:border-zinc-800/90 dark:bg-zinc-900/60">
+      <h2 class="text-lg font-semibold text-zinc-950 dark:text-white">开源</h2>
+      <p class="mt-2 text-sm leading-7 text-zinc-600 dark:text-zinc-400">
+        项目以 MIT 协议开源，欢迎提交公开目录、修复问题或改进部署文档。
+      </p>
+      <a
+        href={REPO_URL}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-zinc-900 px-4 py-2.5 text-xs font-medium text-white transition-colors hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-white"
+      >
+        GitHub 仓库
+        <svg
+          viewBox="0 0 24 24"
+          class="h-3.5 w-3.5"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          aria-hidden="true"
+        >
+          <path d="M5 12h14M13 6l6 6-6 6"></path>
+        </svg>
+      </a>
+    </section>
+  </main>
+
+  <SiteFooter />
+</BaseLayout>

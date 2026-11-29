@@ -1,0 +1,2180 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StartPage · 个人导航中心</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            zinc: {
+              850: '#1f1f23',
+              925: '#111114',
+              950: '#09090b',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* 自定义滚动条与毛玻璃基础样式 */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(113, 113, 122, 0.3);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(113, 113, 122, 0.5);
+    }
+
+    /* 背景微光点缀 */
+    .bg-ambient {
+      background-image: 
+        radial-gradient(circle at 20% 0%, rgba(59, 130, 246, 0.08) 0%, transparent 45%),
+        radial-gradient(circle at 80% 10%, rgba(139, 92, 246, 0.06) 0%, transparent 40%);
+    }
+    .dark .bg-ambient {
+      background-image: 
+        radial-gradient(circle at 20% 0%, rgba(59, 130, 246, 0.12) 0%, transparent 45%),
+        radial-gradient(circle at 80% 10%, rgba(168, 85, 247, 0.08) 0%, transparent 40%);
+    }
+
+    /* 卡片玻璃质感与微交互 */
+    .glass-card {
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), 
+                  border-color 0.2s ease, 
+                  background-color 0.2s ease,
+                  box-shadow 0.2s ease;
+    }
+    .glass-card:hover {
+      transform: translateY(-2px);
+    }
+
+    /* 隐藏横向滚动条但保持可滚动 */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* 拖拽占位样式 */
+    .dragging {
+      opacity: 0.45;
+      transform: scale(0.98);
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-[#F4F4F5] dark:bg-[#09090B] text-zinc-900 dark:text-zinc-100 font-sans antialiased bg-ambient transition-colors duration-300 selection:bg-blue-500/20 selection:text-blue-500">
+
+  <!-- ================= 主导航视图容器 ================= -->
+  <div id="nav-app-view" class="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 flex flex-col min-h-screen">
+
+    <!-- 1. 顶部状态栏 (Header) -->
+    <header class="flex flex-wrap items-center justify-between gap-4 mb-8 sm:mb-12">
+      <!-- 左侧：干净纯文本时钟日期 + 常驻独立日历按钮 -->
+      <div class="flex items-baseline gap-4">
+        <div id="clock-time" class="font-mono text-3xl sm:text-4xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50 select-none">
+          00:00:00
+        </div>
+        <div class="flex flex-wrap items-center gap-2 text-xs sm:text-sm text-zinc-500 dark:text-zinc-400">
+          <span id="clock-date">加载中...</span>
+          <!-- 常驻日期旁边的独立日历小按钮 -->
+          <button type="button" onclick="openCalendarInNewTab()" title="在新标签页打开日历"
+            class="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-xs font-medium bg-white/80 dark:bg-zinc-900/80 backdrop-blur-md border border-zinc-200/90 dark:border-zinc-800 hover:border-blue-400 dark:hover:border-blue-500 hover:text-blue-600 dark:hover:text-blue-400 text-zinc-600 dark:text-zinc-300 shadow-sm transition-all active:scale-95 cursor-pointer">
+            <i data-lucide="calendar" class="w-3.5 h-3.5 text-blue-500"></i>
+            <span class="hidden md:inline text-[11px]">日历</span>
+          </button>
+          <span class="hidden sm:inline text-zinc-300 dark:text-zinc-700">•</span>
+          <span id="greeting-text" class="font-medium text-zinc-600 dark:text-zinc-300">你好，开发者</span>
+        </div>
+      </div>
+
+      <!-- 右侧：操作工具栏 -->
+      <div class="flex items-center gap-2">
+        <!-- 添加书签按钮 -->
+        <button onclick="openModal()" title="添加新书签"
+          class="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium bg-white/80 dark:bg-zinc-900/80 border border-zinc-200 dark:border-zinc-800 hover:border-zinc-300 dark:hover:border-zinc-700 text-zinc-700 dark:text-zinc-200 shadow-sm transition-all active:scale-95">
+          <i data-lucide="plus" class="w-4 h-4 text-blue-500"></i>
+          <span class="hidden sm:inline">添加</span>
+        </button>
+
+        <!-- 编辑模式开关 -->
+        <button id="edit-mode-btn" onclick="toggleEditMode()" title="切换编辑/排序模式"
+          class="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium bg-white/80 dark:bg-zinc-900/80 border border-zinc-200 dark:border-zinc-800 hover:border-zinc-300 dark:hover:border-zinc-700 text-zinc-700 dark:text-zinc-200 shadow-sm transition-all active:scale-95">
+          <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
+          <span id="edit-mode-text" class="hidden sm:inline">编辑</span>
+        </button>
+
+        <!-- 配置导入/导出弹窗触发 -->
+        <button onclick="openConfigModal()" title="配置备份与恢复 (JSON)"
+          class="p-2 rounded-xl bg-white/80 dark:bg-zinc-900/80 border border-zinc-200 dark:border-zinc-800 hover:border-zinc-300 dark:hover:border-zinc-700 text-zinc-600 dark:text-zinc-300 shadow-sm transition-all active:scale-95">
+          <i data-lucide="database" class="w-4 h-4"></i>
+        </button>
+
+        <!-- 深浅色模式切换 -->
+        <button onclick="toggleTheme()" title="切换深色/浅色主题"
+          class="p-2 rounded-xl bg-white/80 dark:bg-zinc-900/80 border border-zinc-200 dark:border-zinc-800 hover:border-zinc-300 dark:hover:border-zinc-700 text-zinc-600 dark:text-zinc-300 shadow-sm transition-all active:scale-95">
+          <i id="theme-icon-sun" data-lucide="sun" class="w-4 h-4 hidden dark:block text-amber-400"></i>
+          <i id="theme-icon-moon" data-lucide="moon" class="w-4 h-4 block dark:hidden text-zinc-700"></i>
+        </button>
+      </div>
+    </header>
+
+    <!-- 2. 中央聚合搜索框 (Omni-Search) -->
+    <section class="w-full max-w-2xl mx-auto mb-10 sm:mb-12 relative z-30">
+      <div id="search-container"
+        class="relative flex items-center w-full h-13 sm:h-14 rounded-2xl bg-white/90 dark:bg-zinc-900/85 backdrop-blur-xl border border-zinc-200/90 dark:border-zinc-800 shadow-lg shadow-zinc-950/5 dark:shadow-black/40 transition-all duration-200 focus-within:border-blue-500 dark:focus-within:border-blue-400 focus-within:ring-4 focus-within:ring-blue-500/15">
+        
+        <!-- 左侧搜索引擎选择器 -->
+        <div class="relative h-full flex items-center">
+          <button id="engine-btn" type="button" onclick="toggleEngineDropdown(event)"
+            class="flex items-center gap-2 h-full pl-4 pr-3 text-sm font-medium text-zinc-700 dark:text-zinc-200 hover:text-zinc-950 dark:hover:text-white transition-colors rounded-l-2xl">
+            <span id="current-engine-icon" class="w-4 h-4 flex items-center justify-center"></span>
+            <span id="current-engine-name" class="hidden sm:inline text-xs font-semibold">Google</span>
+            <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-zinc-400"></i>
+          </button>
+          <div class="h-5 w-[1px] bg-zinc-200 dark:bg-zinc-800"></div>
+
+          <!-- 搜索引擎下拉菜单 -->
+          <div id="engine-dropdown"
+            class="hidden absolute left-0 top-[calc(100%+8px)] w-44 py-1.5 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 shadow-xl z-50">
+            <!-- 动态渲染引擎选项 -->
+          </div>
+        </div>
+
+        <!-- 搜索输入框 -->
+        <input id="search-input" type="text" autocomplete="off" spellcheck="false"
+          placeholder="输入关键词实时过滤书签，或按 Enter 网页搜索..."
+          class="w-full h-full px-3.5 bg-transparent text-sm sm:text-base text-zinc-900 dark:text-zinc-100 placeholder-zinc-400 dark:placeholder-zinc-500 focus:outline-none" />
+
+        <!-- 右侧清空按钮与快捷键提示 -->
+        <div class="flex items-center gap-2 pr-3.5">
+          <button id="clear-search-btn" onclick="clearSearch()" title="清空搜索 (Esc)"
+            class="hidden p-1 rounded-lg text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+          <kbd id="search-kbd"
+            class="hidden sm:inline-flex items-center gap-0.5 px-2 py-1 text-[11px] font-mono font-medium text-zinc-400 dark:text-zinc-500 bg-zinc-100 dark:bg-zinc-800/90 border border-zinc-200 dark:border-zinc-700/80 rounded-lg select-none">
+            ⌘K
+          </kbd>
+        </div>
+      </div>
+
+      <!-- 搜索提示状态条 -->
+      <div id="search-status-bar" class="hidden mt-2.5 px-2 flex items-center justify-between text-xs text-zinc-500 dark:text-zinc-400">
+        <span id="search-filter-count">找到 0 个匹配书签</span>
+        <span>按 <kbd class="px-1.5 py-0.5 rounded bg-zinc-200/70 dark:bg-zinc-800 font-mono text-[10px]">Enter</kbd> 使用 <strong id="search-engine-hint" class="text-blue-500">Google</strong> 搜索</span>
+      </div>
+    </section>
+
+    <!-- 3. 高频置顶区 (Quick Access) -->
+    <section id="pinned-section" class="mb-10">
+      <div class="flex items-center justify-between mb-3.5 px-1">
+        <div class="flex items-center gap-2">
+          <i data-lucide="pin" class="w-3.5 h-3.5 text-blue-500"></i>
+          <h2 class="text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">高频置顶</h2>
+        </div>
+        <span class="text-[11px] text-zinc-400 dark:text-zinc-500 hidden sm:inline">按数字键 <kbd class="font-mono px-1 py-0.5 rounded bg-zinc-200/60 dark:bg-zinc-800/80">1-9</kbd> 快速直达</span>
+      </div>
+      <div id="pinned-grid" class="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-8 gap-3">
+        <!-- 动态渲染置顶快捷方块 -->
+      </div>
+    </section>
+
+    <!-- 4. 分类过滤与主网格区 (Categorized Grid) -->
+    <main class="flex-1">
+      <!-- 分类胶囊标签栏 -->
+      <div class="flex items-center justify-between gap-4 mb-5">
+        <div class="flex items-center gap-2 overflow-x-auto no-scrollbar py-1">
+          <div id="category-tabs" class="flex items-center gap-2">
+            <!-- 动态渲染分类胶囊 -->
+          </div>
+          <!-- 快捷新建/管理文件夹按钮 -->
+          <button onclick="openCategoryModal()" title="管理文件夹（新建、重命名、排序与删除）"
+            class="shrink-0 flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-medium text-zinc-500 dark:text-zinc-400 hover:text-blue-600 dark:hover:text-blue-400 bg-white/50 dark:bg-zinc-900/40 hover:bg-white dark:hover:bg-zinc-800 border border-dashed border-zinc-300 dark:border-zinc-700 transition-all">
+            <i data-lucide="folder-cog" class="w-3.5 h-3.5"></i>
+            <span>管理文件夹</span>
+          </button>
+        </div>
+        <div id="edit-hint-badge" class="hidden shrink-0 items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">
+          <span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>
+          编辑模式：可拖拽排序或修改卡片
+        </div>
+      </div>
+
+      <!-- 响应式 4 列主卡片网格 -->
+      <div id="bookmarks-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <!-- 动态渲染书签卡片 -->
+      </div>
+
+      <!-- 空状态展示 -->
+      <div id="empty-state" class="hidden flex-col items-center justify-center py-16 text-center">
+        <div class="w-12 h-12 rounded-2xl bg-zinc-200/70 dark:bg-zinc-800/70 flex items-center justify-center mb-3 text-zinc-400">
+          <i data-lucide="search-x" class="w-6 h-6"></i>
+        </div>
+        <p class="text-sm font-medium text-zinc-700 dark:text-zinc-300">未找到匹配的导航书签</p>
+        <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-1">你可以按 Enter 直接在外部搜索引擎查找，或点击右上角新增书签</p>
+      </div>
+    </main>
+
+    <!-- 极简页脚 -->
+    <footer class="mt-14 pt-6 border-t border-zinc-200/70 dark:border-zinc-800/70 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-zinc-400 dark:text-zinc-500">
+      <div>Bento StartPage · 极简个人导航起始页</div>
+      <div class="flex items-center gap-4">
+        <span><kbd class="font-mono">/</kbd> 搜索</span>
+        <span><kbd class="font-mono">1-9</kbd> 置顶直达</span>
+        <span><kbd class="font-mono">Esc</kbd> 重置</span>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ================= 独立日历视图容器 (#calendar 新标签页自动激活) ================= -->
+  <div id="calendar-app-view" class="hidden max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 flex-col min-h-screen">
+    <!-- 日历顶部导航栏 -->
+    <header class="flex flex-wrap items-center justify-between gap-4 mb-6 sm:mb-8">
+      <!-- 左侧：返回主导航 -->
+      <div class="flex items-center gap-3">
+        <a href="#" onclick="switchToNavView(event)"
+          class="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium bg-white/80 dark:bg-zinc-900/80 border border-zinc-200 dark:border-zinc-800 hover:border-zinc-300 dark:hover:border-zinc-700 text-zinc-700 dark:text-zinc-200 shadow-sm transition-all active:scale-95">
+          <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
+          <span>返回导航</span>
+        </a>
+        <div class="h-4 w-[1px] bg-zinc-200 dark:bg-zinc-800 hidden sm:block"></div>
+        <h1 id="cal-header-title" class="font-mono text-xl sm:text-2xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">
+          2026年 11月
+        </h1>
+      </div>
+
+      <!-- 右侧：月份切换、回今天、导出独立文件与主题切换 -->
+      <div class="flex items-center gap-2">
+        <div class="flex items-center rounded-xl bg-white/80 dark:bg-zinc-900/80 border border-zinc-200 dark:border-zinc-800 p-0.5 shadow-sm">
+          <button onclick="changeCalendarMonth(-1)" title="上个月"
+            class="p-1.5 rounded-lg text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors">
+            <i data-lucide="chevron-left" class="w-4 h-4"></i>
+          </button>
+          <button onclick="jumpToToday()"
+            class="px-3 py-1 rounded-lg text-xs font-medium text-zinc-700 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors">
+            今天
+          </button>
+          <button onclick="changeCalendarMonth(1)" title="下个月"
+            class="p-1.5 rounded-lg text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors">
+            <i data-lucide="chevron-right" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <button onclick="downloadStandaloneCalendar()" title="下载独立的 calendar.html 单文件"
+          class="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium bg-white/80 dark:bg-zinc-900/80 border border-zinc-200 dark:border-zinc-800 hover:border-zinc-300 dark:hover:border-zinc-700 text-zinc-700 dark:text-zinc-200 shadow-sm transition-all active:scale-95">
+          <i data-lucide="download" class="w-3.5 h-3.5 text-blue-500"></i>
+          <span class="hidden sm:inline">导出 calendar.html</span>
+        </button>
+
+        <button onclick="toggleTheme()" title="切换深色/浅色主题"
+          class="p-2 rounded-xl bg-white/80 dark:bg-zinc-900/80 border border-zinc-200 dark:border-zinc-800 hover:border-zinc-300 dark:hover:border-zinc-700 text-zinc-600 dark:text-zinc-300 shadow-sm transition-all active:scale-95">
+          <i data-lucide="sun" class="w-4 h-4 hidden dark:block text-amber-400"></i>
+          <i data-lucide="moon" class="w-4 h-4 block dark:hidden text-zinc-700"></i>
+        </button>
+      </div>
+    </header>
+
+    <!-- 双栏 Bento 布局：左侧 70% 主月历网格 + 右侧 30% 当日详情与备忘 -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 flex-1">
+      <!-- 左侧主月历卡片 (8/12 ≈ 67%) -->
+      <section class="lg:col-span-8 rounded-2xl bg-white/80 dark:bg-zinc-900/70 glass-card border border-zinc-200/85 dark:border-zinc-800/90 shadow-sm p-4 sm:p-5 flex flex-col">
+        <!-- 星期表头（周一起始） -->
+        <div class="grid grid-cols-7 gap-1.5 mb-2 text-center">
+          <div class="text-xs font-semibold text-zinc-500 dark:text-zinc-400 py-1">周一</div>
+          <div class="text-xs font-semibold text-zinc-500 dark:text-zinc-400 py-1">周二</div>
+          <div class="text-xs font-semibold text-zinc-500 dark:text-zinc-400 py-1">周三</div>
+          <div class="text-xs font-semibold text-zinc-500 dark:text-zinc-400 py-1">周四</div>
+          <div class="text-xs font-semibold text-zinc-500 dark:text-zinc-400 py-1">周五</div>
+          <div class="text-xs font-semibold text-blue-500/80 dark:text-blue-400/80 py-1">周六</div>
+          <div class="text-xs font-semibold text-blue-500/80 dark:text-blue-400/80 py-1">周日</div>
+        </div>
+
+        <!-- 日期网格矩阵 -->
+        <div id="cal-days-grid" class="grid grid-cols-7 gap-1.5 flex-1">
+          <!-- 动态渲染 35 或 42 天格子 -->
+        </div>
+      </section>
+
+      <!-- 右侧选中日期详情与备忘面板 (4/12 ≈ 33%) -->
+      <aside class="lg:col-span-4 flex flex-col gap-5">
+        <!-- 卡片 1：选中日期概览 -->
+        <div class="rounded-2xl bg-white/80 dark:bg-zinc-900/70 glass-card border border-zinc-200/85 dark:border-zinc-800/90 shadow-sm p-5">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <div id="cal-selected-date-str" class="text-lg font-semibold text-zinc-900 dark:text-zinc-100">
+                2026年11月15日 星期日
+              </div>
+              <div id="cal-selected-lunar-str" class="text-xs text-zinc-500 dark:text-zinc-400 mt-1">
+                农历十月初六 · 第 46 周
+              </div>
+            </div>
+            <span id="cal-selected-offset-badge"
+              class="shrink-0 px-2.5 py-1 rounded-full text-[11px] font-medium bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20">
+              今天
+            </span>
+          </div>
+        </div>
+
+        <!-- 卡片 2：当日备忘与日程列表 -->
+        <div class="flex-1 rounded-2xl bg-white/80 dark:bg-zinc-900/70 glass-card border border-zinc-200/85 dark:border-zinc-800/90 shadow-sm p-5 flex flex-col">
+          <div class="flex items-center justify-between mb-3.5">
+            <div class="flex items-center gap-2">
+              <i data-lucide="list-todo" class="w-4 h-4 text-blue-500"></i>
+              <h2 class="text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">当日备忘事项</h2>
+            </div>
+            <span id="cal-memo-count" class="text-[11px] font-mono text-zinc-400">0 项</span>
+          </div>
+
+          <!-- 添加单日备忘表单 -->
+          <form onsubmit="addCalendarMemo(event)" class="flex items-center gap-2 mb-4">
+            <input id="cal-memo-input" type="text" required maxlength="60" placeholder="记录日程、灵感或提醒..."
+              class="flex-1 px-3 py-2 rounded-xl text-xs bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 focus:border-blue-500 focus:outline-none text-zinc-900 dark:text-zinc-100" />
+            <button type="submit"
+              class="shrink-0 px-3 py-2 rounded-xl text-xs font-medium bg-blue-600 hover:bg-blue-500 text-white shadow-sm transition-all">
+              添加
+            </button>
+          </form>
+
+          <!-- 备忘列表 -->
+          <div id="cal-memo-list" class="space-y-2 flex-1 overflow-y-auto max-h-64 pr-1">
+            <!-- 动态渲染当日备忘 -->
+          </div>
+        </div>
+
+        <!-- 卡片 3：近期备忘 / 倒数日概览 -->
+        <div class="rounded-2xl bg-white/80 dark:bg-zinc-900/70 glass-card border border-zinc-200/85 dark:border-zinc-800/90 shadow-sm p-5">
+          <div class="flex items-center gap-2 mb-3">
+            <i data-lucide="calendar-clock" class="w-4 h-4 text-amber-500"></i>
+            <h2 class="text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">近期日程与倒数</h2>
+          </div>
+          <div id="cal-upcoming-list" class="space-y-2 text-xs">
+            <!-- 动态渲染未来或全部备忘速览 -->
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <!-- ================= 弹窗 1：新增 / 编辑书签 Modal ================= -->
+  <div id="bookmark-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate-fade-in">
+    <div class="w-full max-w-md rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 shadow-2xl overflow-hidden">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-zinc-100 dark:border-zinc-800">
+        <h3 id="modal-title" class="text-base font-semibold text-zinc-900 dark:text-zinc-100">添加书签</h3>
+        <button onclick="closeModal()" class="p-1.5 rounded-lg text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <form id="bookmark-form" onsubmit="saveBookmark(event)" class="p-5 space-y-4">
+        <input type="hidden" id="form-id" />
+
+        <div>
+          <label class="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1.5">网站名称 *</label>
+          <input id="form-title" type="text" required placeholder="例如：GitHub"
+            class="w-full px-3.5 py-2 rounded-xl text-sm bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 focus:border-blue-500 focus:outline-none text-zinc-900 dark:text-zinc-100" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1.5">网站链接 (URL) *</label>
+          <input id="form-url" type="url" required placeholder="https://github.com"
+            class="w-full px-3.5 py-2 rounded-xl text-sm font-mono bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 focus:border-blue-500 focus:outline-none text-zinc-900 dark:text-zinc-100" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1.5">一句话描述</label>
+          <input id="form-desc" type="text" placeholder="全球最大的代码托管与协作平台"
+            class="w-full px-3.5 py-2 rounded-xl text-sm bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 focus:border-blue-500 focus:outline-none text-zinc-900 dark:text-zinc-100" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1.5">所属分类</label>
+            <select id="form-category"
+              class="w-full px-3 py-2 rounded-xl text-sm bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 focus:border-blue-500 focus:outline-none text-zinc-900 dark:text-zinc-100">
+              <!-- 动态填充分组 -->
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1.5">自定义图标 URL (可选)</label>
+            <input id="form-icon" type="text" placeholder="留空自动获取 Favicon"
+              class="w-full px-3 py-2 rounded-xl text-sm font-mono bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 focus:border-blue-500 focus:outline-none text-zinc-900 dark:text-zinc-100" />
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between pt-1">
+          <label class="flex items-center gap-2.5 cursor-pointer select-none">
+            <input id="form-pinned" type="checkbox" class="w-4 h-4 rounded border-zinc-300 text-blue-500 focus:ring-blue-500" />
+            <span class="text-sm text-zinc-700 dark:text-zinc-300">固定到顶部「高频置顶」区</span>
+          </label>
+        </div>
+
+        <div class="flex items-center justify-end gap-2.5 pt-3 border-t border-zinc-100 dark:border-zinc-800">
+          <button type="button" onclick="closeModal()"
+            class="px-4 py-2 rounded-xl text-xs font-medium text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors">
+            取消
+          </button>
+          <button type="submit"
+            class="px-4 py-2 rounded-xl text-xs font-medium bg-blue-600 hover:bg-blue-500 text-white shadow-sm shadow-blue-500/20 transition-all">
+            保存书签
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= 弹窗 3：文件夹（分类）管理 Modal ================= -->
+  <div id="category-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
+    <div class="w-full max-w-md rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 shadow-2xl overflow-hidden">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-zinc-100 dark:border-zinc-800">
+        <div class="flex items-center gap-2">
+          <i data-lucide="folder-kanban" class="w-4 h-4 text-blue-500"></i>
+          <h3 class="text-base font-semibold text-zinc-900 dark:text-zinc-100">文件夹管理</h3>
+        </div>
+        <button onclick="closeCategoryModal()" class="p-1.5 rounded-lg text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div class="p-5 space-y-4">
+        <!-- 新建文件夹表单 -->
+        <form onsubmit="addCategory(event)" class="flex items-center gap-2">
+          <input id="new-category-name" type="text" required maxlength="20" placeholder="输入新文件夹名称..."
+            class="flex-1 px-3.5 py-2 rounded-xl text-sm bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 focus:border-blue-500 focus:outline-none text-zinc-900 dark:text-zinc-100" />
+          <button type="submit"
+            class="shrink-0 flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-medium bg-blue-600 hover:bg-blue-500 text-white shadow-sm transition-all">
+            <i data-lucide="folder-plus" class="w-3.5 h-3.5"></i>
+            <span>新建</span>
+          </button>
+        </form>
+
+        <!-- 已有文件夹列表（支持重命名、排序、删除） -->
+        <div class="space-y-1.5 max-h-72 overflow-y-auto pr-1" id="category-manage-list">
+          <!-- 动态渲染文件夹管理项 -->
+        </div>
+
+        <p class="text-[11px] text-zinc-400 dark:text-zinc-500 leading-relaxed">
+          提示：删除文件夹时，其内部的书签会自动迁移至首个可用文件夹，不会丢失数据。
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= 弹窗 2：配置导入/导出 Modal ================= -->
+  <div id="config-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
+    <div class="w-full max-w-lg rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 shadow-2xl overflow-hidden">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-zinc-100 dark:border-zinc-800">
+        <div class="flex items-center gap-2">
+          <i data-lucide="database" class="w-4 h-4 text-blue-500"></i>
+          <h3 class="text-base font-semibold text-zinc-900 dark:text-zinc-100">配置备份与 JSON 同步</h3>
+        </div>
+        <button onclick="closeConfigModal()" class="p-1.5 rounded-lg text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div class="p-5 space-y-4">
+        <p class="text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed">
+          所有导航数据与日历备忘均自动保存在当前浏览器的 <code class="font-mono text-zinc-700 dark:text-zinc-300">localStorage</code> 中。你可以导出 JSON 配置文件用于跨设备备份或手动编辑。
+        </p>
+
+        <textarea id="json-textarea" rows="10" spellcheck="false"
+          class="w-full p-3.5 rounded-xl text-xs font-mono bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 focus:border-blue-500 focus:outline-none text-zinc-800 dark:text-zinc-200"></textarea>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-2">
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="exportJSON()"
+              class="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-700 dark:text-zinc-200 transition-colors">
+              <i data-lucide="download" class="w-3.5 h-3.5"></i>
+              <span>下载 JSON</span>
+            </button>
+            <button type="button" onclick="copyJSON()"
+              class="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-700 dark:text-zinc-200 transition-colors">
+              <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+              <span>复制</span>
+            </button>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="resetDefaultData()"
+              class="px-3 py-2 rounded-xl text-xs font-medium text-red-500 hover:bg-red-500/10 transition-colors">
+              重置默认
+            </button>
+            <button type="button" onclick="importJSON()"
+              class="px-4 py-2 rounded-xl text-xs font-medium bg-blue-600 hover:bg-blue-500 text-white shadow-sm transition-all">
+              导入并应用
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= 轻量 Toast 提示组件 ================= -->
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 translate-y-2 transition-all duration-300">
+    <div class="flex items-center gap-2 px-4 py-2.5 rounded-full bg-zinc-900/95 dark:bg-zinc-100/95 text-white dark:text-zinc-900 text-xs font-medium shadow-xl backdrop-blur-md">
+      <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 dark:text-emerald-600"></i>
+      <span id="toast-message">操作成功</span>
+    </div>
+  </div>
+
+  <script>
+    // ==================== 1. 默认预设数据与搜索引擎配置 ====================
+    const STORAGE_KEY = 'bento_startpage_data_v1';
+
+    const SEARCH_ENGINES = [
+      {
+        id: 'google',
+        name: 'Google',
+        url: 'https://www.google.com/search?q=',
+        icon: `<svg viewBox="0 0 24 24" class="w-4 h-4"><path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/><path fill="#34A853" d="M12 24c3.3 0 6.08-1.09 8.1-2.96l-3.88-3.05c-1.1.74-2.51 1.18-4.22 1.18-3.24 0-5.99-2.19-6.97-5.13H1.02v3.14C3.05 21.2 7.24 24 12 24Z"/><path fill="#FBBC05" d="M5.03 14.04c-.25-.74-.39-1.54-.39-2.36 0-.82.14-1.62.39-2.36V6.18H1.02C.37 7.47 0 8.93 0 10.48s.37 3.01 1.02 4.3l4.01-3.14Z"/><path fill="#EA4335" d="M12 4.75c1.79 0 3.41.62 4.68 1.82l3.51-3.51C18.07 1.19 15.3 0 12 0 7.24 0 3.05 2.8 1.02 6.82l4.01 3.14c.98-2.94 3.73-5.21 6.97-5.21Z"/></svg>`
+      },
+      {
+        id: 'github',
+        name: 'GitHub',
+        url: 'https://github.com/search?q=',
+        icon: `<svg viewBox="0 0 24 24" class="w-4 h-4 fill-current"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>`
+      },
+      {
+        id: 'duckduckgo',
+        name: 'DuckDuckGo',
+        url: 'https://duckduckgo.com/?q=',
+        icon: `<svg viewBox="0 0 24 24" class="w-4 h-4"><circle cx="12" cy="12" r="11" fill="#DE5833"/><path fill="#FFF" d="M12.5 6.5c-2.2 0-3.8 1.5-3.8 3.6 0 1.1.4 2 1.1 2.7l-1.3 2.5c-.2.4.1.9.6.9h4.6c2.4 0 4.1-1.7 4.1-4.1 0-3.1-2.3-5.6-5.3-5.6z"/></svg>`
+      },
+      {
+        id: 'bing',
+        name: 'Bing',
+        url: 'https://www.bing.com/search?q=',
+        icon: `<svg viewBox="0 0 24 24" class="w-4 h-4"><path fill="#008373" d="M5 3v16.5l4.2 2.5 8.8-5.1v-4.3L10.5 9.8V4.5L5 3z"/></svg>`
+      },
+      {
+        id: 'baidu',
+        name: 'Baidu',
+        url: 'https://www.baidu.com/s?wd=',
+        icon: `<svg viewBox="0 0 24 24" class="w-4 h-4"><path fill="#2932E1" d="M12 13.5c-2.6 0-4.8 1.8-5.3 4.2-.3 1.4.8 2.8 2.3 2.8h6c1.5 0 2.6-1.4 2.3-2.8-.5-2.4-2.7-4.2-5.3-4.2zm-4.5-2.5c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm9 0c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm-6.2-3c1 0 1.8-.9 1.8-2s-.8-2-1.8-2-1.8.9-1.8 2 .8 2 1.8 2zm3.4 0c1 0 1.8-.9 1.8-2s-.8-2-1.8-2-1.8.9-1.8 2 .8 2 1.8 2z"/></svg>`
+      }
+    ];
+
+    const DEFAULT_DATA = {
+      settings: {
+        theme: 'light',
+        defaultEngine: 'google'
+      },
+      categories: [
+        { id: 'all', name: '全部' },
+        { id: 'dev', name: '开发与代码' },
+        { id: 'ops', name: '云原生与运维' },
+        { id: 'ai', name: 'AI 与效率' },
+        { id: 'docs', name: '学习与文档' }
+      ],
+      links: [
+        {
+          id: 'link-1',
+          title: 'GitHub',
+          desc: '全球最大的代码托管与开源协作平台',
+          url: 'https://github.com',
+          icon: '',
+          categoryId: 'dev',
+          pinned: true
+        },
+        {
+          id: 'link-2',
+          title: 'Docker Hub',
+          desc: '官方容器镜像仓库与分发中心',
+          url: 'https://hub.docker.com',
+          icon: '',
+          categoryId: 'ops',
+          pinned: true
+        },
+        {
+          id: 'link-3',
+          title: 'Kubernetes Docs',
+          desc: 'K8s 生产级容器编排官方文档',
+          url: 'https://kubernetes.io/zh-cn/docs/home/',
+          icon: '',
+          categoryId: 'ops',
+          pinned: true
+        },
+        {
+          id: 'link-4',
+          title: 'Cloudflare',
+          desc: '全球 CDN、DNS 解析与边缘计算平台',
+          url: 'https://dash.cloudflare.com',
+          icon: '',
+          categoryId: 'ops',
+          pinned: true
+        },
+        {
+          id: 'link-5',
+          title: 'ChatGPT',
+          desc: 'OpenAI 智能对话与代码辅助助手',
+          url: 'https://chatgpt.com',
+          icon: '',
+          categoryId: 'ai',
+          pinned: true
+        },
+        {
+          id: 'link-6',
+          title: 'Claude',
+          desc: 'Anthropic 深度推理与编程助手',
+          url: 'https://claude.ai',
+          icon: '',
+          categoryId: 'ai',
+          pinned: true
+        },
+        {
+          id: 'link-7',
+          title: 'Go Dev Docs',
+          desc: 'Go 语言官方文档与标准库检索',
+          url: 'https://pkg.go.dev',
+          icon: '',
+          categoryId: 'docs',
+          pinned: true
+        },
+        {
+          id: 'link-8',
+          title: 'Vercel',
+          desc: '现代前端应用自动化部署与托管',
+          url: 'https://vercel.com',
+          icon: '',
+          categoryId: 'dev',
+          pinned: true
+        },
+        {
+          id: 'link-9',
+          title: 'Stack Overflow',
+          desc: '开发者技术问答与疑难排错社区',
+          url: 'https://stackoverflow.com',
+          icon: '',
+          categoryId: 'dev',
+          pinned: false
+        },
+        {
+          id: 'link-10',
+          title: 'Prometheus',
+          desc: '云原生监控与时间序列告警系统',
+          url: 'https://prometheus.io/docs/introduction/overview/',
+          icon: '',
+          categoryId: 'ops',
+          pinned: false
+        },
+        {
+          id: 'link-11',
+          title: 'MDN Web Docs',
+          desc: 'Web 标准、HTML/CSS/JS 权威参考',
+          url: 'https://developer.mozilla.org/zh-CN/',
+          icon: '',
+          categoryId: 'docs',
+          pinned: false
+        },
+        {
+          id: 'link-12',
+          title: 'Tailwind CSS',
+          desc: '原子化 CSS 框架与样式速查手册',
+          url: 'https://tailwindcss.com/docs',
+          icon: '',
+          categoryId: 'dev',
+          pinned: false
+        },
+        {
+          id: 'link-13',
+          title: 'Excalidraw',
+          desc: '极简手绘风格架构图与白板工具',
+          url: 'https://excalidraw.com',
+          icon: '',
+          categoryId: 'ai',
+          pinned: false
+        },
+        {
+          id: 'link-14',
+          title: 'Linux Command',
+          desc: 'Linux 常用命令手册与参数速查',
+          url: 'https://wangchujiang.com/linux-command/',
+          icon: '',
+          categoryId: 'docs',
+          pinned: false
+        },
+        {
+          id: 'link-15',
+          title: 'Regex101',
+          desc: '正则表达式在线测试与语法解析器',
+          url: 'https://regex101.com',
+          icon: '',
+          categoryId: 'dev',
+          pinned: false
+        },
+        {
+          id: 'link-16',
+          title: 'Grafana Labs',
+          desc: '可观测性仪表盘与日志可视化平台',
+          url: 'https://grafana.com',
+          icon: '',
+          categoryId: 'ops',
+          pinned: false
+        }
+      ]
+    };
+
+    // ==================== 2. 应用状态管理 ====================
+    let appData = loadData();
+    let currentCategory = 'all';
+    let searchQuery = '';
+    let isEditMode = false;
+    let draggedId = null;
+
+    function loadData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.links) && Array.isArray(parsed.categories)) {
+            return parsed;
+          }
+        }
+      } catch (e) {
+        console.error('读取本地存储失败:', e);
+      }
+      return JSON.parse(JSON.stringify(DEFAULT_DATA));
+    }
+
+    function saveData() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+      } catch (e) {
+        console.error('保存本地存储失败:', e);
+      }
+    }
+
+    // ==================== 3. 时钟与问候语 ====================
+    function updateClock() {
+      const now = new Date();
+      const hours = String(now.getHours()).padStart(2, '0');
+      const minutes = String(now.getMinutes()).padStart(2, '0');
+      const seconds = String(now.getSeconds()).padStart(2, '0');
+      document.getElementById('clock-time').textContent = `${hours}:${minutes}:${seconds}`;
+
+      const weekDays = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+      const year = now.getFullYear();
+      const month = now.getMonth() + 1;
+      const day = now.getDate();
+      const week = weekDays[now.getDay()];
+      document.getElementById('clock-date').textContent = `${year}年${month}月${day}日 ${week}`;
+
+      const h = now.getHours();
+      let greeting = '夜深了，注意休息';
+      if (h >= 5 && h < 12) greeting = '早上好，开启高效一天';
+      else if (h >= 12 && h < 14) greeting = '中午好，记得适当小憩';
+      else if (h >= 14 && h < 18) greeting = '下午好，保持专注节奏';
+      else if (h >= 18 && h < 23) greeting = '晚上好，享受编码时光';
+      document.getElementById('greeting-text').textContent = greeting;
+    }
+
+    // ==================== 4. 主题切换逻辑 ====================
+    function applyTheme() {
+      const html = document.documentElement;
+      if (appData.settings.theme === 'dark') {
+        html.classList.add('dark');
+      } else {
+        html.classList.remove('dark');
+      }
+    }
+
+    function toggleTheme() {
+      appData.settings.theme = appData.settings.theme === 'dark' ? 'light' : 'dark';
+      saveData();
+      applyTheme();
+      showToast(appData.settings.theme === 'dark' ? '已切换至深色模式' : '已切换至浅色模式');
+    }
+
+    // ==================== 5. 聚合搜索引擎逻辑 ====================
+    function renderEngines() {
+      const dropdown = document.getElementById('engine-dropdown');
+      const current = SEARCH_ENGINES.find(e => e.id === appData.settings.defaultEngine) || SEARCH_ENGINES[0];
+
+      document.getElementById('current-engine-icon').innerHTML = current.icon;
+      document.getElementById('current-engine-name').textContent = current.name;
+      document.getElementById('search-engine-hint').textContent = current.name;
+
+      dropdown.innerHTML = SEARCH_ENGINES.map(engine => `
+        <button type="button" onclick="selectEngine('${engine.id}')"
+          class="w-full flex items-center justify-between px-3.5 py-2 text-xs font-medium hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors ${engine.id === current.id ? 'text-blue-500 bg-blue-500/5' : 'text-zinc-700 dark:text-zinc-300'}">
+          <span class="flex items-center gap-2.5">
+            ${engine.icon}
+            <span>${engine.name}</span>
+          </span>
+          ${engine.id === current.id ? '<i data-lucide="check" class="w-3.5 h-3.5"></i>' : ''}
+        </button>
+      `).join('');
+      lucide.createIcons();
+    }
+
+    function toggleEngineDropdown(e) {
+      e.stopPropagation();
+      const dropdown = document.getElementById('engine-dropdown');
+      dropdown.classList.toggle('hidden');
+    }
+
+    function selectEngine(engineId) {
+      appData.settings.defaultEngine = engineId;
+      saveData();
+      renderEngines();
+      document.getElementById('engine-dropdown').classList.add('hidden');
+      document.getElementById('search-input').focus();
+    }
+
+    function clearSearch() {
+      const input = document.getElementById('search-input');
+      input.value = '';
+      searchQuery = '';
+      document.getElementById('clear-search-btn').classList.add('hidden');
+      document.getElementById('search-status-bar').classList.add('hidden');
+      renderAll();
+    }
+
+    // ==================== 6. 图标获取与优雅降级策略 ====================
+    function getFaviconUrl(url, customIcon) {
+      if (customIcon && customIcon.trim()) return customIcon.trim();
+      try {
+        const domain = new URL(url).hostname;
+        return `https://www.google.com/s2/favicons?domain=${domain}&sz=64`;
+      } catch {
+        return '';
+      }
+    }
+
+    function getFallbackColor(title) {
+      const colors = [
+        'from-blue-500 to-indigo-600',
+        'from-emerald-500 to-teal-600',
+        'from-violet-500 to-purple-600',
+        'from-amber-500 to-orange-600',
+        'from-rose-500 to-pink-600',
+        'from-cyan-500 to-sky-600'
+      ];
+      let hash = 0;
+      for (let i = 0; i < title.length; i++) {
+        hash = title.charCodeAt(i) + ((hash << 5) - hash);
+      }
+      return colors[Math.abs(hash) % colors.length];
+    }
+
+    function renderIconHtml(link, sizeClass = 'w-10 h-10', textClass = 'text-base') {
+      const favicon = getFaviconUrl(link.url, link.icon);
+      const initial = (link.title || '?').charAt(0).toUpperCase();
+      const gradient = getFallbackColor(link.title || '');
+
+      return `
+        <div class="${sizeClass} shrink-0 rounded-xl bg-zinc-100 dark:bg-zinc-800/90 border border-zinc-200/70 dark:border-zinc-700/70 flex items-center justify-center overflow-hidden relative">
+          <img src="${favicon}" alt="${link.title}"
+            class="w-6 h-6 object-contain transition-opacity duration-200"
+            onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+          <div style="display:none"
+            class="w-full h-full bg-gradient-to-br ${gradient} text-white font-semibold ${textClass} items-center justify-center select-none">
+            ${initial}
+          </div>
+        </div>
+      `;
+    }
+
+    // ==================== 7. 渲染置顶区、分类与主卡片网格 ====================
+    function renderPinned() {
+      const pinnedSection = document.getElementById('pinned-section');
+      const pinnedGrid = document.getElementById('pinned-grid');
+      const pinnedLinks = appData.links.filter(l => l.pinned).slice(0, 9);
+
+      if (pinnedLinks.length === 0 || searchQuery.trim() !== '') {
+        pinnedSection.classList.add('hidden');
+        return;
+      }
+      pinnedSection.classList.remove('hidden');
+
+      pinnedGrid.innerHTML = pinnedLinks.map((link, index) => `
+        <a href="${link.url}" target="_blank" rel="noopener noreferrer"
+          class="group relative flex flex-col items-center justify-center p-3 rounded-2xl bg-white/75 dark:bg-zinc-900/65 glass-card border border-zinc-200/80 dark:border-zinc-800/90 hover:border-zinc-300 dark:hover:border-zinc-700 hover:bg-white dark:hover:bg-zinc-900 shadow-sm">
+          <!-- 数字快捷键角标 -->
+          <span class="absolute top-2 right-2 text-[10px] font-mono text-zinc-400 dark:text-zinc-600 group-hover:text-blue-500 transition-colors">
+            ${index + 1}
+          </span>
+          ${renderIconHtml(link, 'w-10 h-10 mb-2', 'text-sm')}
+          <span class="w-full text-center text-xs font-medium text-zinc-700 dark:text-zinc-200 truncate group-hover:text-zinc-950 dark:group-hover:text-white">
+            ${escapeHtml(link.title)}
+          </span>
+        </a>
+      `).join('');
+    }
+
+    function renderCategories() {
+      const container = document.getElementById('category-tabs');
+      container.innerHTML = appData.categories.map(cat => {
+        const isActive = cat.id === currentCategory;
+        const count = cat.id === 'all'
+          ? appData.links.length
+          : appData.links.filter(l => l.categoryId === cat.id).length;
+
+        return `
+          <div class="group relative shrink-0 flex items-center">
+            <button onclick="selectCategory('${cat.id}')"
+              class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-medium transition-all ${
+                isActive
+                  ? 'bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 shadow-sm'
+                  : 'bg-white/80 dark:bg-zinc-900/60 text-zinc-600 dark:text-zinc-400 border border-zinc-200/90 dark:border-zinc-800 hover:border-zinc-300 dark:hover:border-zinc-700 hover:text-zinc-900 dark:hover:text-zinc-200'
+              }">
+              <span>${escapeHtml(cat.name)}</span>
+              <span class="text-[10px] font-mono opacity-60">${count}</span>
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function selectCategory(catId) {
+      currentCategory = catId;
+      renderCategories();
+      renderBookmarks();
+    }
+
+    function renderBookmarks() {
+      const grid = document.getElementById('bookmarks-grid');
+      const emptyState = document.getElementById('empty-state');
+      const q = searchQuery.trim().toLowerCase();
+
+      const filtered = appData.links.filter(link => {
+        const matchCat = q !== '' || currentCategory === 'all' || link.categoryId === currentCategory;
+        const matchSearch = q === '' ||
+          link.title.toLowerCase().includes(q) ||
+          (link.desc && link.desc.toLowerCase().includes(q)) ||
+          link.url.toLowerCase().includes(q);
+        return matchCat && matchSearch;
+      });
+
+      // 更新搜索状态栏
+      if (q !== '') {
+        const statusBar = document.getElementById('search-status-bar');
+        statusBar.classList.remove('hidden');
+        document.getElementById('search-filter-count').textContent = `站内匹配到 ${filtered.length} 个书签`;
+      }
+
+      if (filtered.length === 0) {
+        grid.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        emptyState.classList.add('flex');
+        lucide.createIcons();
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+      emptyState.classList.remove('flex');
+
+      grid.innerHTML = filtered.map(link => {
+        const domain = getDisplayDomain(link.url);
+        const subtitle = link.desc && link.desc.trim() ? link.desc : domain;
+
+        return `
+          <div data-id="${link.id}"
+            draggable="${isEditMode}"
+            ondragstart="handleDragStart(event, '${link.id}')"
+            ondragover="handleDragOver(event)"
+            ondrop="handleDrop(event, '${link.id}')"
+            ondragend="handleDragEnd(event)"
+            class="group relative h-[76px] rounded-2xl bg-white/80 dark:bg-zinc-900/70 glass-card border border-zinc-200/85 dark:border-zinc-800/90 hover:border-zinc-300 dark:hover:border-zinc-700 hover:bg-white dark:hover:bg-zinc-900 shadow-sm ${isEditMode ? 'cursor-move ring-1 ring-amber-500/20' : ''}">
+            
+            <a href="${link.url}" target="_blank" rel="noopener noreferrer"
+              onclick="if(${isEditMode}) { event.preventDefault(); openModal('${link.id}'); }"
+              class="flex items-center gap-3.5 w-full h-full px-4">
+              
+              ${renderIconHtml(link, 'w-10 h-10', 'text-base')}
+
+              <div class="flex-1 min-w-0 pr-4">
+                <div class="flex items-center gap-1.5">
+                  <h3 class="text-[15px] font-semibold text-zinc-900 dark:text-zinc-100 truncate group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
+                    ${escapeHtml(link.title)}
+                  </h3>
+                  ${link.pinned ? '<span class="w-1.5 h-1.5 rounded-full bg-blue-500 shrink-0" title="已置顶"></span>' : ''}
+                </div>
+                <p class="text-xs text-zinc-500 dark:text-zinc-400 truncate mt-0.5">
+                  ${escapeHtml(subtitle)}
+                </p>
+              </div>
+            </a>
+
+            <!-- 非编辑模式：右上角外链箭头 -->
+            ${!isEditMode ? `
+              <div class="pointer-events-none absolute top-3 right-3 opacity-0 group-hover:opacity-100 transition-opacity text-zinc-400 dark:text-zinc-500">
+                <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
+              </div>
+            ` : `
+              <!-- 编辑模式：快捷编辑与删除按钮 -->
+              <div class="absolute top-2 right-2 flex items-center gap-1 bg-white/95 dark:bg-zinc-900/95 p-1 rounded-xl border border-zinc-200 dark:border-zinc-700 shadow-md">
+                <button type="button" onclick="openModal('${link.id}')" title="编辑"
+                  class="p-1.5 rounded-lg text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 hover:text-blue-500 transition-colors">
+                  <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                </button>
+                <button type="button" onclick="deleteBookmark('${link.id}')" title="删除"
+                  class="p-1.5 rounded-lg text-zinc-600 dark:text-zinc-300 hover:bg-red-500/10 hover:text-red-500 transition-colors">
+                  <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
+            `}
+          </div>
+        `;
+      }).join('');
+
+      lucide.createIcons();
+    }
+
+    function renderAll() {
+      renderPinned();
+      renderCategories();
+      renderBookmarks();
+    }
+
+    // ==================== 8. 编辑模式与拖拽排序 ====================
+    function toggleEditMode() {
+      isEditMode = !isEditMode;
+      const btn = document.getElementById('edit-mode-btn');
+      const text = document.getElementById('edit-mode-text');
+      const badge = document.getElementById('edit-hint-badge');
+
+      if (isEditMode) {
+        btn.classList.add('border-amber-500/60', 'bg-amber-500/10', 'text-amber-600', 'dark:text-amber-400');
+        text.textContent = '完成';
+        badge.classList.remove('hidden');
+        badge.classList.add('inline-flex');
+      } else {
+        btn.classList.remove('border-amber-500/60', 'bg-amber-500/10', 'text-amber-600', 'dark:text-amber-400');
+        text.textContent = '编辑';
+        badge.classList.add('hidden');
+        badge.classList.remove('inline-flex');
+      }
+      renderBookmarks();
+    }
+
+    function handleDragStart(e, id) {
+      draggedId = id;
+      e.currentTarget.classList.add('dragging');
+      e.dataTransfer.effectAllowed = 'move';
+    }
+
+    function handleDragOver(e) {
+      e.preventDefault();
+      e.dataTransfer.dropEffect = 'move';
+    }
+
+    function handleDrop(e, targetId) {
+      e.preventDefault();
+      if (!draggedId || draggedId === targetId) return;
+
+      const fromIndex = appData.links.findIndex(l => l.id === draggedId);
+      const toIndex = appData.links.findIndex(l => l.id === targetId);
+      if (fromIndex === -1 || toIndex === -1) return;
+
+      const [movedItem] = appData.links.splice(fromIndex, 1);
+      appData.links.splice(toIndex, 0, movedItem);
+      saveData();
+      renderAll();
+      showToast('排序已更新');
+    }
+
+    function handleDragEnd(e) {
+      e.currentTarget.classList.remove('dragging');
+      draggedId = null;
+    }
+
+    // ==================== 9. 书签增删改 Modal ====================
+    function openModal(editId = null) {
+      const modal = document.getElementById('bookmark-modal');
+      const select = document.getElementById('form-category');
+
+      // 填充除 "all" 外的分类选项
+      const editableCats = appData.categories.filter(c => c.id !== 'all');
+      if (editableCats.length === 0) {
+        appData.categories.push({ id: 'default', name: '默认文件夹' });
+        saveData();
+      }
+
+      select.innerHTML = appData.categories
+        .filter(c => c.id !== 'all')
+        .map(c => `<option value="${c.id}">${escapeHtml(c.name)}</option>`)
+        .join('');
+
+      if (editId) {
+        const link = appData.links.find(l => l.id === editId);
+        if (!link) return;
+        document.getElementById('modal-title').textContent = '编辑书签';
+        document.getElementById('form-id').value = link.id;
+        document.getElementById('form-title').value = link.title;
+        document.getElementById('form-url').value = link.url;
+        document.getElementById('form-desc').value = link.desc || '';
+        document.getElementById('form-category').value = link.categoryId;
+        document.getElementById('form-icon').value = link.icon || '';
+        document.getElementById('form-pinned').checked = !!link.pinned;
+      } else {
+        document.getElementById('modal-title').textContent = '添加书签';
+        document.getElementById('bookmark-form').reset();
+        document.getElementById('form-id').value = '';
+        if (currentCategory !== 'all') {
+          select.value = currentCategory;
+        }
+      }
+
+      modal.classList.remove('hidden');
+      setTimeout(() => document.getElementById('form-title').focus(), 50);
+    }
+
+    function closeModal() {
+      document.getElementById('bookmark-modal').classList.add('hidden');
+    }
+
+    function saveBookmark(e) {
+      e.preventDefault();
+      const id = document.getElementById('form-id').value;
+      const title = document.getElementById('form-title').value.trim();
+      let url = document.getElementById('form-url').value.trim();
+      const desc = document.getElementById('form-desc').value.trim();
+      const categoryId = document.getElementById('form-category').value;
+      const icon = document.getElementById('form-icon').value.trim();
+      const pinned = document.getElementById('form-pinned').checked;
+
+      if (!/^https?:\/\//i.test(url)) {
+        url = 'https://' + url;
+      }
+
+      if (id) {
+        const index = appData.links.findIndex(l => l.id === id);
+        if (index !== -1) {
+          appData.links[index] = { ...appData.links[index], title, url, desc, categoryId, icon, pinned };
+          showToast('书签已更新');
+        }
+      } else {
+        const newLink = {
+          id: 'link-' + Date.now(),
+          title,
+          url,
+          desc,
+          categoryId,
+          icon,
+          pinned
+        };
+        appData.links.unshift(newLink);
+        showToast('新书签已添加');
+      }
+
+      saveData();
+      closeModal();
+      renderAll();
+    }
+
+    function deleteBookmark(id) {
+      appData.links = appData.links.filter(l => l.id !== id);
+      saveData();
+      renderAll();
+      showToast('已删除该书签');
+    }
+
+    // ==================== 9.5 文件夹（分类）可视化管理 ====================
+    let pendingDeleteCatId = null;
+
+    function openCategoryModal() {
+      pendingDeleteCatId = null;
+      renderCategoryManageList();
+      document.getElementById('category-modal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeCategoryModal() {
+      pendingDeleteCatId = null;
+      document.getElementById('category-modal').classList.add('hidden');
+    }
+
+    function renderCategoryManageList() {
+      const listEl = document.getElementById('category-manage-list');
+      const editableCats = appData.categories.filter(c => c.id !== 'all');
+
+      listEl.innerHTML = editableCats.map((cat, idx) => {
+        const linkCount = appData.links.filter(l => l.categoryId === cat.id).length;
+        const isConfirmingDelete = pendingDeleteCatId === cat.id;
+
+        return `
+          <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-950/80 border border-zinc-200/80 dark:border-zinc-800">
+            <div class="flex items-center gap-2 flex-1 min-w-0">
+              <i data-lucide="folder" class="w-4 h-4 text-blue-500 shrink-0"></i>
+              <input type="text" value="${escapeHtml(cat.name)}" maxlength="20"
+                onchange="renameCategory('${cat.id}', this.value)"
+                onkeydown="if(event.key==='Enter'){ this.blur(); }"
+                class="w-full bg-transparent text-xs font-medium text-zinc-800 dark:text-zinc-200 px-1.5 py-1 rounded-md border border-transparent hover:border-zinc-300 dark:hover:border-zinc-700 focus:border-blue-500 focus:bg-white dark:focus:bg-zinc-900 focus:outline-none transition-colors" />
+              <span class="text-[11px] font-mono text-zinc-400 shrink-0">${linkCount}项</span>
+            </div>
+
+            <div class="flex items-center gap-1 shrink-0">
+              <!-- 上移 -->
+              <button type="button" onclick="moveCategory('${cat.id}', -1)" ${idx === 0 ? 'disabled' : ''} title="上移"
+                class="p-1.5 rounded-lg text-zinc-500 hover:bg-zinc-200/70 dark:hover:bg-zinc-800 disabled:opacity-30 disabled:pointer-events-none transition-colors">
+                <i data-lucide="arrow-up" class="w-3.5 h-3.5"></i>
+              </button>
+              <!-- 下移 -->
+              <button type="button" onclick="moveCategory('${cat.id}', 1)" ${idx === editableCats.length - 1 ? 'disabled' : ''} title="下移"
+                class="p-1.5 rounded-lg text-zinc-500 hover:bg-zinc-200/70 dark:hover:bg-zinc-800 disabled:opacity-30 disabled:pointer-events-none transition-colors">
+                <i data-lucide="arrow-down" class="w-3.5 h-3.5"></i>
+              </button>
+
+              <!-- 删除（二次确认保护） -->
+              ${editableCats.length > 1 ? (
+                isConfirmingDelete
+                  ? `<button type="button" onclick="confirmDeleteCategory('${cat.id}')"
+                      class="px-2 py-1 rounded-lg text-[11px] font-medium bg-red-600 text-white hover:bg-red-500 transition-colors">
+                      确认删除
+                    </button>`
+                  : `<button type="button" onclick="requestDeleteCategory('${cat.id}')" title="删除文件夹"
+                      class="p-1.5 rounded-lg text-zinc-400 hover:text-red-500 hover:bg-red-500/10 transition-colors">
+                      <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                    </button>`
+              ) : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      lucide.createIcons();
+    }
+
+    function addCategory(e) {
+      e.preventDefault();
+      const input = document.getElementById('new-category-name');
+      const name = input.value.trim();
+      if (!name) return;
+
+      const newCat = {
+        id: 'cat-' + Date.now(),
+        name
+      };
+      appData.categories.push(newCat);
+      input.value = '';
+      saveData();
+      renderCategoryManageList();
+      renderAll();
+      showToast(`已创建文件夹「${name}」`);
+    }
+
+    function renameCategory(catId, newName) {
+      const trimmed = newName.trim();
+      const cat = appData.categories.find(c => c.id === catId);
+      if (!cat) return;
+      if (!trimmed) {
+        renderCategoryManageList();
+        return;
+      }
+      if (cat.name !== trimmed) {
+        cat.name = trimmed;
+        saveData();
+        renderAll();
+        showToast('文件夹名称已更新');
+      }
+    }
+
+    function moveCategory(catId, direction) {
+      const index = appData.categories.findIndex(c => c.id === catId);
+      const targetIndex = index + direction;
+      // 保持索引 0 的 'all' 始终在第一位
+      if (index <= 0 || targetIndex <= 0 || targetIndex >= appData.categories.length) return;
+
+      const temp = appData.categories[index];
+      appData.categories[index] = appData.categories[targetIndex];
+      appData.categories[targetIndex] = temp;
+
+      saveData();
+      renderCategoryManageList();
+      renderAll();
+    }
+
+    function requestDeleteCategory(catId) {
+      pendingDeleteCatId = catId;
+      renderCategoryManageList();
+    }
+
+    function confirmDeleteCategory(catId) {
+      const editableCats = appData.categories.filter(c => c.id !== 'all' && c.id !== catId);
+      if (editableCats.length === 0) return;
+
+      const fallbackCatId = editableCats[0].id;
+      // 将被删除文件夹内的书签自动归入首个可用文件夹
+      appData.links.forEach(link => {
+        if (link.categoryId === catId) {
+          link.categoryId = fallbackCatId;
+        }
+      });
+
+      appData.categories = appData.categories.filter(c => c.id !== catId);
+      if (currentCategory === catId) {
+        currentCategory = 'all';
+      }
+
+      pendingDeleteCatId = null;
+      saveData();
+      renderCategoryManageList();
+      renderAll();
+      showToast(`文件夹已删除，书签已移至「${editableCats[0].name}」`);
+    }
+
+    // ==================== 10. JSON 导入导出与配置管理 ====================
+    function openConfigModal() {
+      const textarea = document.getElementById('json-textarea');
+      textarea.value = JSON.stringify(appData, null, 2);
+      document.getElementById('config-modal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeConfigModal() {
+      document.getElementById('config-modal').classList.add('hidden');
+    }
+
+    function exportJSON() {
+      const blob = new Blob([JSON.stringify(appData, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `startpage-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('JSON 配置文件已下载');
+    }
+
+    function copyJSON() {
+      const textarea = document.getElementById('json-textarea');
+      textarea.select();
+      document.execCommand('copy');
+      showToast('配置已复制到剪贴板');
+    }
+
+    function importJSON() {
+      try {
+        const raw = document.getElementById('json-textarea').value;
+        const parsed = JSON.parse(raw);
+        if (!parsed || !Array.isArray(parsed.links) || !Array.isArray(parsed.categories)) {
+          throw new Error('格式不符合规范');
+        }
+        appData = parsed;
+        saveData();
+        applyTheme();
+        renderEngines();
+        renderAll();
+        closeConfigModal();
+        showToast('配置导入并应用成功');
+      } catch (err) {
+        showToast('JSON 格式解析失败，请检查语法');
+      }
+    }
+
+    function resetDefaultData() {
+      appData = JSON.parse(JSON.stringify(DEFAULT_DATA));
+      saveData();
+      applyTheme();
+      renderEngines();
+      renderAll();
+      document.getElementById('json-textarea').value = JSON.stringify(appData, null, 2);
+      showToast('已恢复默认预设数据');
+    }
+
+    // ==================== 11. 全局键盘快捷键与事件绑定 ====================
+    const searchInput = document.getElementById('search-input');
+
+    searchInput.addEventListener('input', (e) => {
+      searchQuery = e.target.value;
+      const clearBtn = document.getElementById('clear-search-btn');
+      const statusBar = document.getElementById('search-status-bar');
+      if (searchQuery.trim() !== '') {
+        clearBtn.classList.remove('hidden');
+        statusBar.classList.remove('hidden');
+      } else {
+        clearBtn.classList.add('hidden');
+        statusBar.classList.add('hidden');
+      }
+      renderAll();
+    });
+
+    searchInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        const query = searchInput.value.trim();
+        if (!query) return;
+        const engine = SEARCH_ENGINES.find(eng => eng.id === appData.settings.defaultEngine) || SEARCH_ENGINES[0];
+        window.open(engine.url + encodeURIComponent(query), '_blank', 'noopener,noreferrer');
+      } else if (e.key === 'Escape') {
+        clearSearch();
+        searchInput.blur();
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      const tag = document.activeElement.tagName.toLowerCase();
+      const isInputFocused = tag === 'input' || tag === 'textarea' || tag === 'select';
+      const isCalendarActive = window.location.hash === '#calendar';
+
+      // Cmd/Ctrl + K 或 '/' 聚焦搜索框（仅主导航视图下）
+      if (!isCalendarActive && (((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') || (!isInputFocused && e.key === '/'))) {
+        e.preventDefault();
+        searchInput.focus();
+        searchInput.select();
+        return;
+      }
+
+      // Esc 关闭弹窗或清空搜索
+      if (e.key === 'Escape') {
+        closeModal();
+        closeConfigModal();
+        closeCategoryModal();
+        document.getElementById('engine-dropdown').classList.add('hidden');
+        if (!isCalendarActive && searchQuery) clearSearch();
+        return;
+      }
+
+      // 数字键 1-9 快速打开置顶书签（仅主导航视图下）
+      if (!isCalendarActive && !isInputFocused && !e.metaKey && !e.ctrlKey && !e.altKey && /^[1-9]$/.test(e.key)) {
+        const idx = parseInt(e.key, 10) - 1;
+        const pinnedLinks = appData.links.filter(l => l.pinned);
+        if (pinnedLinks[idx]) {
+          window.open(pinnedLinks[idx].url, '_blank', 'noopener,noreferrer');
+        }
+      }
+    });
+
+    // 点击外部关闭搜索引擎下拉框
+    document.addEventListener('click', () => {
+      document.getElementById('engine-dropdown').classList.add('hidden');
+    });
+
+    // ==================== 12. 独立日历视图逻辑 (#calendar) ====================
+    let calViewYear = new Date().getFullYear();
+    let calViewMonth = new Date().getMonth(); // 0-11
+    let calSelectedDateStr = formatDateKey(new Date());
+
+    function formatDateKey(date) {
+      const y = date.getFullYear();
+      const m = String(date.getMonth() + 1).padStart(2, '0');
+      const d = String(date.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function parseDateKey(dateStr) {
+      const [y, m, d] = dateStr.split('-').map(Number);
+      return new Date(y, m - 1, d);
+    }
+
+    function getChineseLunarText(date, full = false) {
+      try {
+        const lunarDays = ['初一','初二','初三','初四','初五','初六','初七','初八','初九','初十',
+          '十一','十二','十三','十四','十五','十六','十七','十八','十九','二十',
+          '廿一','廿二','廿三','廿四','廿五','廿六','廿七','廿八','廿九','三十'];
+        const parts = new Intl.DateTimeFormat('zh-CN-u-ca-chinese', {
+          month: 'long',
+          day: 'numeric'
+        }).formatToParts(date);
+        const monthPart = parts.find(p => p.type === 'month')?.value || '';
+        const dayNum = parseInt(parts.find(p => p.type === 'day')?.value || '1', 10);
+        const dayText = lunarDays[dayNum - 1] || '';
+        if (full) return `农历${monthPart}${dayText}`;
+        return dayNum === 1 ? monthPart : dayText;
+      } catch {
+        return '';
+      }
+    }
+
+    function getISOWeekNumber(date) {
+      const temp = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
+      const dayNum = temp.getUTCDay() || 7;
+      temp.setUTCDate(temp.getUTCDate() + 4 - dayNum);
+      const yearStart = new Date(Date.UTC(temp.getUTCFullYear(), 0, 1));
+      return Math.ceil((((temp - yearStart) / 86400000) + 1) / 7);
+    }
+
+    function getRelativeDayLabel(targetDate) {
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const target = new Date(targetDate.getFullYear(), targetDate.getMonth(), targetDate.getDate());
+      const diffDays = Math.round((target - today) / 86400000);
+      if (diffDays === 0) return '今天';
+      if (diffDays === 1) return '明天';
+      if (diffDays === -1) return '昨天';
+      return diffDays > 0 ? `${diffDays} 天后` : `${Math.abs(diffDays)} 天前`;
+    }
+
+    function ensureCalendarMemosStore() {
+      if (!appData.calendarMemos || typeof appData.calendarMemos !== 'object') {
+        appData.calendarMemos = {};
+      }
+    }
+
+    function changeCalendarMonth(delta) {
+      calViewMonth += delta;
+      if (calViewMonth < 0) {
+        calViewMonth = 11;
+        calViewYear -= 1;
+      } else if (calViewMonth > 11) {
+        calViewMonth = 0;
+        calViewYear += 1;
+      }
+      renderCalendarView();
+    }
+
+    function jumpToToday() {
+      const now = new Date();
+      calViewYear = now.getFullYear();
+      calViewMonth = now.getMonth();
+      calSelectedDateStr = formatDateKey(now);
+      renderCalendarView();
+    }
+
+    function selectCalendarDay(dateStr) {
+      calSelectedDateStr = dateStr;
+      const d = parseDateKey(dateStr);
+      calViewYear = d.getFullYear();
+      calViewMonth = d.getMonth();
+      renderCalendarView();
+    }
+
+    function renderCalendarView() {
+      ensureCalendarMemosStore();
+      document.getElementById('cal-header-title').textContent = `${calViewYear}年 ${calViewMonth + 1}月`;
+
+      const grid = document.getElementById('cal-days-grid');
+      const firstDayOfMonth = new Date(calViewYear, calViewMonth, 1);
+      // 周一起始：周一=0 ... 周日=6
+      const startWeekday = (firstDayOfMonth.getDay() + 6) % 7;
+      const daysInMonth = new Date(calViewYear, calViewMonth + 1, 0).getDate();
+      const totalCells = Math.ceil((startWeekday + daysInMonth) / 7) * 7;
+      const todayKey = formatDateKey(new Date());
+
+      let cellsHtml = '';
+      for (let i = 0; i < totalCells; i++) {
+        const cellDate = new Date(calViewYear, calViewMonth, 1 - startWeekday + i);
+        const dateKey = formatDateKey(cellDate);
+        const isCurrentMonth = cellDate.getMonth() === calViewMonth;
+        const isToday = dateKey === todayKey;
+        const isSelected = dateKey === calSelectedDateStr;
+        const isWeekend = cellDate.getDay() === 0 || cellDate.getDay() === 6;
+        const lunarLabel = getChineseLunarText(cellDate, false);
+        const memos = appData.calendarMemos[dateKey] || [];
+
+        cellsHtml += `
+          <button type="button" onclick="selectCalendarDay('${dateKey}')"
+            class="min-h-[82px] sm:min-h-[92px] p-2 rounded-xl border text-left flex flex-col justify-between transition-all ${
+              isSelected
+                ? 'border-blue-500 bg-blue-500/8 dark:bg-blue-500/15 ring-2 ring-blue-500/20'
+                : 'border-zinc-200/70 dark:border-zinc-800/80 hover:border-zinc-300 dark:hover:border-zinc-700 bg-white/50 dark:bg-zinc-950/40'
+            } ${!isCurrentMonth ? 'opacity-40' : ''}">
+            <div class="w-full flex items-center justify-between gap-1">
+              <span class="w-6 h-6 rounded-lg flex items-center justify-center font-mono text-xs font-semibold ${
+                isToday
+                  ? 'bg-blue-600 text-white shadow-sm'
+                  : isWeekend
+                    ? 'text-blue-600 dark:text-blue-400'
+                    : 'text-zinc-800 dark:text-zinc-200'
+              }">
+                ${cellDate.getDate()}
+              </span>
+              <span class="text-[10px] text-zinc-400 dark:text-zinc-500 truncate">${lunarLabel}</span>
+            </div>
+
+            <!-- 当日最多展示 2 条迷你备忘色条 -->
+            <div class="w-full space-y-1 mt-1.5 overflow-hidden">
+              ${memos.slice(0, 2).map(m => `
+                <div class="px-1.5 py-0.5 rounded text-[10px] truncate ${
+                  m.done
+                    ? 'bg-zinc-200/70 dark:bg-zinc-800 text-zinc-400 line-through'
+                    : 'bg-blue-500/12 text-blue-700 dark:text-blue-300 font-medium'
+                }">
+                  ${escapeHtml(m.text)}
+                </div>
+              `).join('')}
+              ${memos.length > 2 ? `<div class="text-[9px] text-zinc-400 pl-1">+${memos.length - 2} 项</div>` : ''}
+            </div>
+          </button>
+        `;
+      }
+      grid.innerHTML = cellsHtml;
+
+      // 更新右侧选中日期详情
+      const selDate = parseDateKey(calSelectedDateStr);
+      const weekNames = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
+      document.getElementById('cal-selected-date-str').textContent =
+        `${selDate.getFullYear()}年${selDate.getMonth() + 1}月${selDate.getDate()}日 ${weekNames[selDate.getDay()]}`;
+      document.getElementById('cal-selected-lunar-str').textContent =
+        `${getChineseLunarText(selDate, true)} · 第 ${getISOWeekNumber(selDate)} 周`;
+      document.getElementById('cal-selected-offset-badge').textContent = getRelativeDayLabel(selDate);
+
+      // 渲染当日备忘列表
+      const selMemos = appData.calendarMemos[calSelectedDateStr] || [];
+      document.getElementById('cal-memo-count').textContent = `${selMemos.length} 项`;
+      const memoListEl = document.getElementById('cal-memo-list');
+      if (selMemos.length === 0) {
+        memoListEl.innerHTML = `
+          <div class="py-8 text-center text-xs text-zinc-400 dark:text-zinc-500">
+            当天暂无日程或备忘记录
+          </div>
+        `;
+      } else {
+        memoListEl.innerHTML = selMemos.map(m => `
+          <div class="group flex items-center justify-between gap-2 p-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-950/80 border border-zinc-200/80 dark:border-zinc-800">
+            <button type="button" onclick="toggleCalendarMemo('${m.id}')" class="flex items-center gap-2.5 flex-1 min-w-0 text-left">
+              <span class="w-4 h-4 rounded-md border flex items-center justify-center shrink-0 transition-colors ${
+                m.done
+                  ? 'bg-blue-600 border-blue-600 text-white'
+                  : 'border-zinc-300 dark:border-zinc-700'
+              }">
+                ${m.done ? '<i data-lucide="check" class="w-3 h-3"></i>' : ''}
+              </span>
+              <span class="text-xs truncate ${m.done ? 'line-through text-zinc-400' : 'text-zinc-800 dark:text-zinc-200'}">
+                ${escapeHtml(m.text)}
+              </span>
+            </button>
+            <button type="button" onclick="deleteCalendarMemo('${m.id}')" title="删除"
+              class="p-1 rounded-lg text-zinc-400 hover:text-red-500 hover:bg-red-500/10 transition-colors">
+              <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+        `).join('');
+      }
+
+      // 渲染近期备忘速览
+      const upcomingEl = document.getElementById('cal-upcoming-list');
+      const allEntries = [];
+      Object.entries(appData.calendarMemos).forEach(([dKey, list]) => {
+        list.forEach(item => {
+          if (!item.done) allEntries.push({ dateKey: dKey, ...item });
+        });
+      });
+      allEntries.sort((a, b) => a.dateKey.localeCompare(b.dateKey));
+
+      if (allEntries.length === 0) {
+        upcomingEl.innerHTML = `<div class="text-zinc-400 dark:text-zinc-500">暂无待办日程，可在上方为任意日期添加提醒。</div>`;
+      } else {
+        upcomingEl.innerHTML = allEntries.slice(0, 4).map(item => `
+          <div onclick="selectCalendarDay('${item.dateKey}')"
+            class="flex items-center justify-between gap-2 p-2 rounded-xl hover:bg-zinc-100/80 dark:hover:bg-zinc-800/70 cursor-pointer transition-colors">
+            <span class="truncate text-zinc-700 dark:text-zinc-300">${escapeHtml(item.text)}</span>
+            <span class="shrink-0 font-mono text-[11px] text-blue-600 dark:text-blue-400">${item.dateKey.slice(5)} · ${getRelativeDayLabel(parseDateKey(item.dateKey))}</span>
+          </div>
+        `).join('');
+      }
+
+      lucide.createIcons();
+    }
+
+    function addCalendarMemo(e) {
+      e.preventDefault();
+      const input = document.getElementById('cal-memo-input');
+      const text = input.value.trim();
+      if (!text) return;
+
+      ensureCalendarMemosStore();
+      if (!appData.calendarMemos[calSelectedDateStr]) {
+        appData.calendarMemos[calSelectedDateStr] = [];
+      }
+      appData.calendarMemos[calSelectedDateStr].push({
+        id: 'memo-' + Date.now(),
+        text,
+        done: false
+      });
+      input.value = '';
+      saveData();
+      renderCalendarView();
+      showToast('已添加日历备忘');
+    }
+
+    function toggleCalendarMemo(memoId) {
+      ensureCalendarMemosStore();
+      const list = appData.calendarMemos[calSelectedDateStr] || [];
+      const item = list.find(m => m.id === memoId);
+      if (item) {
+        item.done = !item.done;
+        saveData();
+        renderCalendarView();
+      }
+    }
+
+    function deleteCalendarMemo(memoId) {
+      ensureCalendarMemosStore();
+      const list = appData.calendarMemos[calSelectedDateStr] || [];
+      appData.calendarMemos[calSelectedDateStr] = list.filter(m => m.id !== memoId);
+      if (appData.calendarMemos[calSelectedDateStr].length === 0) {
+        delete appData.calendarMemos[calSelectedDateStr];
+      }
+      saveData();
+      renderCalendarView();
+      showToast('已删除备忘');
+    }
+
+    function downloadStandaloneCalendar() {
+      const htmlContent = buildStandaloneCalendarHtml();
+      const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'calendar.html';
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('已导出独立 calendar.html 文件');
+    }
+
+    function buildStandaloneCalendarHtml() {
+      const currentTheme = appData.settings.theme === 'dark' ? 'dark' : 'light';
+      const initialMemosJson = JSON.stringify(appData.calendarMemos || {});
+      const scriptCloseTag = '<' + '/script>';
+
+      return `<!DOCTYPE html>
+<html lang="zh-CN" class="${currentTheme === 'dark' ? 'dark' : ''}">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Calendar · 个人日历与日程</title>
+  <script src="https://cdn.tailwindcss.com">${scriptCloseTag}
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest">${scriptCloseTag}
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          }
+        }
+      }
+    }
+  ${scriptCloseTag}
+  <style>
+    .bg-ambient {
+      background-image:
+        radial-gradient(circle at 20% 0%, rgba(59, 130, 246, 0.08) 0%, transparent 45%),
+        radial-gradient(circle at 80% 10%, rgba(139, 92, 246, 0.06) 0%, transparent 40%);
+    }
+    .dark .bg-ambient {
+      background-image:
+        radial-gradient(circle at 20% 0%, rgba(59, 130, 246, 0.12) 0%, transparent 45%),
+        radial-gradient(circle at 80% 10%, rgba(168, 85, 247, 0.08) 0%, transparent 40%);
+    }
+    .glass-card {
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-[#F4F4F5] dark:bg-[#09090B] text-zinc-900 dark:text-zinc-100 font-sans antialiased bg-ambient transition-colors duration-300">
+  <div class="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 flex flex-col min-h-screen">
+    <header class="flex flex-wrap items-center justify-between gap-4 mb-6 sm:mb-8">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-blue-500/10 border border-blue-500/20 flex items-center justify-center text-blue-600 dark:text-blue-400">
+          <i data-lucide="calendar" class="w-4 h-4"></i>
+        </div>
+        <h1 id="cal-header-title" class="font-mono text-xl sm:text-2xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">
+          2026年 11月
+        </h1>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <div class="flex items-center rounded-xl bg-white/80 dark:bg-zinc-900/80 border border-zinc-200 dark:border-zinc-800 p-0.5 shadow-sm">
+          <button onclick="changeMonth(-1)" title="上个月"
+            class="p-1.5 rounded-lg text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors">
+            <i data-lucide="chevron-left" class="w-4 h-4"></i>
+          </button>
+          <button onclick="jumpToday()"
+            class="px-3 py-1 rounded-lg text-xs font-medium text-zinc-700 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors">
+            今天
+          </button>
+          <button onclick="changeMonth(1)" title="下个月"
+            class="p-1.5 rounded-lg text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors">
+            <i data-lucide="chevron-right" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <button onclick="toggleTheme()" title="切换深色/浅色主题"
+          class="p-2 rounded-xl bg-white/80 dark:bg-zinc-900/80 border border-zinc-200 dark:border-zinc-800 hover:border-zinc-300 dark:hover:border-zinc-700 text-zinc-600 dark:text-zinc-300 shadow-sm transition-all active:scale-95">
+          <i data-lucide="sun" class="w-4 h-4 hidden dark:block text-amber-400"></i>
+          <i data-lucide="moon" class="w-4 h-4 block dark:hidden text-zinc-700"></i>
+        </button>
+      </div>
+    </header>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 flex-1">
+      <section class="lg:col-span-8 rounded-2xl bg-white/80 dark:bg-zinc-900/70 glass-card border border-zinc-200/85 dark:border-zinc-800/90 shadow-sm p-4 sm:p-5 flex flex-col">
+        <div class="grid grid-cols-7 gap-1.5 mb-2 text-center">
+          <div class="text-xs font-semibold text-zinc-500 dark:text-zinc-400 py-1">周一</div>
+          <div class="text-xs font-semibold text-zinc-500 dark:text-zinc-400 py-1">周二</div>
+          <div class="text-xs font-semibold text-zinc-500 dark:text-zinc-400 py-1">周三</div>
+          <div class="text-xs font-semibold text-zinc-500 dark:text-zinc-400 py-1">周四</div>
+          <div class="text-xs font-semibold text-zinc-500 dark:text-zinc-400 py-1">周五</div>
+          <div class="text-xs font-semibold text-blue-500/80 dark:text-blue-400/80 py-1">周六</div>
+          <div class="text-xs font-semibold text-blue-500/80 dark:text-blue-400/80 py-1">周日</div>
+        </div>
+        <div id="cal-days-grid" class="grid grid-cols-7 gap-1.5 flex-1"></div>
+      </section>
+
+      <aside class="lg:col-span-4 flex flex-col gap-5">
+        <div class="rounded-2xl bg-white/80 dark:bg-zinc-900/70 glass-card border border-zinc-200/85 dark:border-zinc-800/90 shadow-sm p-5">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <div id="cal-selected-date-str" class="text-lg font-semibold text-zinc-900 dark:text-zinc-100"></div>
+              <div id="cal-selected-lunar-str" class="text-xs text-zinc-500 dark:text-zinc-400 mt-1"></div>
+            </div>
+            <span id="cal-selected-offset-badge"
+              class="shrink-0 px-2.5 py-1 rounded-full text-[11px] font-medium bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20">
+              今天
+            </span>
+          </div>
+        </div>
+
+        <div class="flex-1 rounded-2xl bg-white/80 dark:bg-zinc-900/70 glass-card border border-zinc-200/85 dark:border-zinc-800/90 shadow-sm p-5 flex flex-col">
+          <div class="flex items-center justify-between mb-3.5">
+            <div class="flex items-center gap-2">
+              <i data-lucide="list-todo" class="w-4 h-4 text-blue-500"></i>
+              <h2 class="text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">当日备忘事项</h2>
+            </div>
+            <span id="cal-memo-count" class="text-[11px] font-mono text-zinc-400">0 项</span>
+          </div>
+
+          <form onsubmit="addMemo(event)" class="flex items-center gap-2 mb-4">
+            <input id="cal-memo-input" type="text" required maxlength="60" placeholder="记录日程、灵感或提醒..."
+              class="flex-1 px-3 py-2 rounded-xl text-xs bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 focus:border-blue-500 focus:outline-none text-zinc-900 dark:text-zinc-100" />
+            <button type="submit"
+              class="shrink-0 px-3 py-2 rounded-xl text-xs font-medium bg-blue-600 hover:bg-blue-500 text-white shadow-sm transition-all">
+              添加
+            </button>
+          </form>
+
+          <div id="cal-memo-list" class="space-y-2 flex-1 overflow-y-auto max-h-64 pr-1"></div>
+        </div>
+
+        <div class="rounded-2xl bg-white/80 dark:bg-zinc-900/70 glass-card border border-zinc-200/85 dark:border-zinc-800/90 shadow-sm p-5">
+          <div class="flex items-center gap-2 mb-3">
+            <i data-lucide="calendar-clock" class="w-4 h-4 text-amber-500"></i>
+            <h2 class="text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">近期日程与倒数</h2>
+          </div>
+          <div id="cal-upcoming-list" class="space-y-2 text-xs"></div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'bento_startpage_data_v1';
+    let memosStore = ${initialMemosJson};
+    let theme = '${currentTheme}';
+
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.calendarMemos) memosStore = parsed.calendarMemos;
+        if (parsed && parsed.settings && parsed.settings.theme) theme = parsed.settings.theme;
+      }
+    } catch (e) {}
+
+    function syncStorage() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : { settings: { theme }, categories: [], links: [] };
+        parsed.calendarMemos = memosStore;
+        parsed.settings = parsed.settings || {};
+        parsed.settings.theme = theme;
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed));
+      } catch (e) {}
+    }
+
+    function applyTheme() {
+      document.documentElement.classList.toggle('dark', theme === 'dark');
+    }
+
+    function toggleTheme() {
+      theme = theme === 'dark' ? 'light' : 'dark';
+      applyTheme();
+      syncStorage();
+    }
+
+    function formatDateKey(date) {
+      return date.getFullYear() + '-' + String(date.getMonth() + 1).padStart(2, '0') + '-' + String(date.getDate()).padStart(2, '0');
+    }
+
+    function parseDateKey(str) {
+      const [y, m, d] = str.split('-').map(Number);
+      return new Date(y, m - 1, d);
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' })[m]);
+    }
+
+    function getChineseLunarText(date, full) {
+      try {
+        const lunarDays = ['初一','初二','初三','初四','初五','初六','初七','初八','初九','初十',
+          '十一','十二','十三','十四','十五','十六','十七','十八','十九','二十',
+          '廿一','廿二','廿三','廿四','廿五','廿六','廿七','廿八','廿九','三十'];
+        const parts = new Intl.DateTimeFormat('zh-CN-u-ca-chinese', { month: 'long', day: 'numeric' }).formatToParts(date);
+        const monthPart = parts.find(p => p.type === 'month')?.value || '';
+        const dayNum = parseInt(parts.find(p => p.type === 'day')?.value || '1', 10);
+        const dayText = lunarDays[dayNum - 1] || '';
+        return full ? ('农历' + monthPart + dayText) : (dayNum === 1 ? monthPart : dayText);
+      } catch { return ''; }
+    }
+
+    function getISOWeekNumber(date) {
+      const temp = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
+      const dayNum = temp.getUTCDay() || 7;
+      temp.setUTCDate(temp.getUTCDate() + 4 - dayNum);
+      const yearStart = new Date(Date.UTC(temp.getUTCFullYear(), 0, 1));
+      return Math.ceil((((temp - yearStart) / 86400000) + 1) / 7);
+    }
+
+    function getRelativeDayLabel(targetDate) {
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const target = new Date(targetDate.getFullYear(), targetDate.getMonth(), targetDate.getDate());
+      const diffDays = Math.round((target - today) / 86400000);
+      if (diffDays === 0) return '今天';
+      if (diffDays === 1) return '明天';
+      if (diffDays === -1) return '昨天';
+      return diffDays > 0 ? (diffDays + ' 天后') : (Math.abs(diffDays) + ' 天前');
+    }
+
+    let viewYear = new Date().getFullYear();
+    let viewMonth = new Date().getMonth();
+    let selectedDateStr = formatDateKey(new Date());
+
+    function changeMonth(delta) {
+      viewMonth += delta;
+      if (viewMonth < 0) { viewMonth = 11; viewYear--; }
+      else if (viewMonth > 11) { viewMonth = 0; viewYear++; }
+      renderCalendar();
+    }
+
+    function jumpToday() {
+      const now = new Date();
+      viewYear = now.getFullYear();
+      viewMonth = now.getMonth();
+      selectedDateStr = formatDateKey(now);
+      renderCalendar();
+    }
+
+    function selectDay(dateStr) {
+      selectedDateStr = dateStr;
+      const d = parseDateKey(dateStr);
+      viewYear = d.getFullYear();
+      viewMonth = d.getMonth();
+      renderCalendar();
+    }
+
+    function renderCalendar() {
+      document.getElementById('cal-header-title').textContent = viewYear + '年 ' + (viewMonth + 1) + '月';
+      const grid = document.getElementById('cal-days-grid');
+      const firstDay = new Date(viewYear, viewMonth, 1);
+      const startWeekday = (firstDay.getDay() + 6) % 7;
+      const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
+      const totalCells = Math.ceil((startWeekday + daysInMonth) / 7) * 7;
+      const todayKey = formatDateKey(new Date());
+
+      let html = '';
+      for (let i = 0; i < totalCells; i++) {
+        const cellDate = new Date(viewYear, viewMonth, 1 - startWeekday + i);
+        const dateKey = formatDateKey(cellDate);
+        const isCurrentMonth = cellDate.getMonth() === viewMonth;
+        const isToday = dateKey === todayKey;
+        const isSelected = dateKey === selectedDateStr;
+        const isWeekend = cellDate.getDay() === 0 || cellDate.getDay() === 6;
+        const lunar = getChineseLunarText(cellDate, false);
+        const memos = memosStore[dateKey] || [];
+
+        html += '<button type="button" onclick="selectDay(\\'' + dateKey + '\\')" class="min-h-[82px] sm:min-h-[92px] p-2 rounded-xl border text-left flex flex-col justify-between transition-all ' +
+          (isSelected ? 'border-blue-500 bg-blue-500/10 ring-2 ring-blue-500/20 ' : 'border-zinc-200/70 dark:border-zinc-800/80 hover:border-zinc-300 dark:hover:border-zinc-700 bg-white/50 dark:bg-zinc-950/40 ') +
+          (!isCurrentMonth ? 'opacity-40' : '') + '">' +
+          '<div class="w-full flex items-center justify-between gap-1">' +
+            '<span class="w-6 h-6 rounded-lg flex items-center justify-center font-mono text-xs font-semibold ' +
+              (isToday ? 'bg-blue-600 text-white shadow-sm' : (isWeekend ? 'text-blue-600 dark:text-blue-400' : 'text-zinc-800 dark:text-zinc-200')) + '">' +
+              cellDate.getDate() +
+            '</span>' +
+            '<span class="text-[10px] text-zinc-400 dark:text-zinc-500 truncate">' + lunar + '</span>' +
+          '</div>' +
+          '<div class="w-full space-y-1 mt-1.5 overflow-hidden">' +
+            memos.slice(0, 2).map(m => '<div class="px-1.5 py-0.5 rounded text-[10px] truncate ' + (m.done ? 'bg-zinc-200/70 dark:bg-zinc-800 text-zinc-400 line-through' : 'bg-blue-500/15 text-blue-700 dark:text-blue-300 font-medium') + '">' + escapeHtml(m.text) + '</div>').join('') +
+            (memos.length > 2 ? '<div class="text-[9px] text-zinc-400 pl-1">+' + (memos.length - 2) + ' 项</div>' : '') +
+          '</div>' +
+        '</button>';
+      }
+      grid.innerHTML = html;
+
+      const selDate = parseDateKey(selectedDateStr);
+      const weekNames = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
+      document.getElementById('cal-selected-date-str').textContent = selDate.getFullYear() + '年' + (selDate.getMonth() + 1) + '月' + selDate.getDate() + '日 ' + weekNames[selDate.getDay()];
+      document.getElementById('cal-selected-lunar-str').textContent = getChineseLunarText(selDate, true) + ' · 第 ' + getISOWeekNumber(selDate) + ' 周';
+      document.getElementById('cal-selected-offset-badge').textContent = getRelativeDayLabel(selDate);
+
+      const selMemos = memosStore[selectedDateStr] || [];
+      document.getElementById('cal-memo-count').textContent = selMemos.length + ' 项';
+      const memoListEl = document.getElementById('cal-memo-list');
+      memoListEl.innerHTML = selMemos.length === 0
+        ? '<div class="py-8 text-center text-xs text-zinc-400 dark:text-zinc-500">当天暂无日程或备忘记录</div>'
+        : selMemos.map(m => '<div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-950/80 border border-zinc-200/80 dark:border-zinc-800">' +
+            '<button type="button" onclick="toggleMemo(\\'' + m.id + '\\')" class="flex items-center gap-2.5 flex-1 min-w-0 text-left">' +
+              '<span class="w-4 h-4 rounded-md border flex items-center justify-center shrink-0 ' + (m.done ? 'bg-blue-600 border-blue-600 text-white' : 'border-zinc-300 dark:border-zinc-700') + '">' + (m.done ? '<i data-lucide="check" class="w-3 h-3"></i>' : '') + '</span>' +
+              '<span class="text-xs truncate ' + (m.done ? 'line-through text-zinc-400' : 'text-zinc-800 dark:text-zinc-200') + '">' + escapeHtml(m.text) + '</span>' +
+            '</button>' +
+            '<button type="button" onclick="deleteMemo(\\'' + m.id + '\\')" class="p-1 rounded-lg text-zinc-400 hover:text-red-500 hover:bg-red-500/10"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>' +
+          '</div>').join('');
+
+      const upcomingEl = document.getElementById('cal-upcoming-list');
+      const allEntries = [];
+      Object.entries(memosStore).forEach(([dKey, list]) => list.forEach(item => { if (!item.done) allEntries.push({ dateKey: dKey, ...item }); }));
+      allEntries.sort((a, b) => a.dateKey.localeCompare(b.dateKey));
+      upcomingEl.innerHTML = allEntries.length === 0
+        ? '<div class="text-zinc-400 dark:text-zinc-500">暂无待办日程，可在上方为任意日期添加提醒。</div>'
+        : allEntries.slice(0, 4).map(item => '<div onclick="selectDay(\\'' + item.dateKey + '\\')" class="flex items-center justify-between gap-2 p-2 rounded-xl hover:bg-zinc-100/80 dark:hover:bg-zinc-800/70 cursor-pointer"><span class="truncate text-zinc-700 dark:text-zinc-300">' + escapeHtml(item.text) + '</span><span class="shrink-0 font-mono text-[11px] text-blue-600 dark:text-blue-400">' + item.dateKey.slice(5) + ' · ' + getRelativeDayLabel(parseDateKey(item.dateKey)) + '</span></div>').join('');
+
+      lucide.createIcons();
+    }
+
+    function addMemo(e) {
+      e.preventDefault();
+      const input = document.getElementById('cal-memo-input');
+      const text = input.value.trim();
+      if (!text) return;
+      if (!memosStore[selectedDateStr]) memosStore[selectedDateStr] = [];
+      memosStore[selectedDateStr].push({ id: 'memo-' + Date.now(), text, done: false });
+      input.value = '';
+      syncStorage();
+      renderCalendar();
+    }
+
+    function toggleMemo(id) {
+      const list = memosStore[selectedDateStr] || [];
+      const item = list.find(m => m.id === id);
+      if (item) { item.done = !item.done; syncStorage(); renderCalendar(); }
+    }
+
+    function deleteMemo(id) {
+      const list = memosStore[selectedDateStr] || [];
+      memosStore[selectedDateStr] = list.filter(m => m.id !== id);
+      if (memosStore[selectedDateStr].length === 0) delete memosStore[selectedDateStr];
+      syncStorage();
+      renderCalendar();
+    }
+
+    applyTheme();
+    renderCalendar();
+  ${scriptCloseTag}
+</body>
+</html>`;
+    }
+
+    function openCalendarInNewTab() {
+      try {
+        const htmlContent = buildStandaloneCalendarHtml();
+        const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+        const blobUrl = URL.createObjectURL(blob);
+        const newWin = window.open(blobUrl, '_blank', 'noopener,noreferrer');
+        if (!newWin) {
+          // 若沙盒环境或浏览器拦截了新标签页弹窗，自动降级为当前页切换日历视图
+          window.location.hash = 'calendar';
+          syncRouteView();
+        }
+      } catch (err) {
+        window.location.hash = 'calendar';
+        syncRouteView();
+      }
+    }
+
+    function switchToNavView(e) {
+      if (e) e.preventDefault();
+      history.replaceState(null, '', window.location.pathname + window.location.search);
+      syncRouteView();
+    }
+
+    function syncRouteView() {
+      const navView = document.getElementById('nav-app-view');
+      const calView = document.getElementById('calendar-app-view');
+      const isCalendar = window.location.hash === '#calendar';
+
+      if (isCalendar) {
+        navView.classList.add('hidden');
+        calView.classList.remove('hidden');
+        calView.classList.add('flex');
+        document.title = 'Calendar · 个人日历与日程';
+        renderCalendarView();
+      } else {
+        calView.classList.add('hidden');
+        calView.classList.remove('flex');
+        navView.classList.remove('hidden');
+        document.title = 'StartPage · 个人导航中心';
+        renderAll();
+      }
+      lucide.createIcons();
+    }
+
+    // ==================== 13. 辅助工具函数 ====================
+    function escapeHtml(str) {
+      if (!str) return '';
+      return str.replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      })[m]);
+    }
+
+    function getDisplayDomain(url) {
+      try {
+        return new URL(url).hostname.replace(/^www\./, '');
+      } catch {
+        return url;
+      }
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-message').textContent = msg;
+      toast.classList.remove('opacity-0', 'translate-y-2');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+      }, 2200);
+    }
+
+    // ==================== 14. 初始化启动 ====================
+    window.addEventListener('hashchange', syncRouteView);
+
+    window.addEventListener('DOMContentLoaded', () => {
+      applyTheme();
+      updateClock();
+      setInterval(updateClock, 1000);
+      renderEngines();
+      syncRouteView();
+      lucide.createIcons();
+    });
+  </script>
+</body>
+</html>

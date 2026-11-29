@@ -1,0 +1,73 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import DashboardApp from '@/components/app/DashboardApp.vue';
+---
+
+<BaseLayout
+  title="我的导航 · Bento Nav"
+  description="Bento Nav 个人导航面板：分类、搜索、置顶与拖拽排序。数据保存在本地浏览器。"
+  noindex
+>
+  <!--
+    首屏静态骨架：不依赖 JS 就能绘制出应用轮廓。
+    DashboardApp 挂载后会在 onMounted 中移除它，避免重复内容。
+  -->
+  <div
+    id="app-skeleton"
+    aria-hidden="true"
+    class="mx-auto flex min-h-screen w-full max-w-[1200px] animate-pulse flex-col px-4 py-6 sm:px-6 sm:py-8 lg:px-8"
+  >
+    <div class="mb-8 flex flex-wrap items-center justify-between gap-4 sm:mb-12">
+      <div class="flex items-baseline gap-4">
+        <div class="h-10 w-40 rounded-lg bg-zinc-200/80 dark:bg-zinc-800/80"></div>
+        <div class="h-4 w-56 rounded bg-zinc-200/70 dark:bg-zinc-800/70"></div>
+      </div>
+      <div class="flex gap-2">
+        <div class="h-9 w-16 rounded-xl bg-zinc-200/80 dark:bg-zinc-800/80"></div>
+        <div class="h-9 w-16 rounded-xl bg-zinc-200/80 dark:bg-zinc-800/80"></div>
+        <div class="h-9 w-9 rounded-xl bg-zinc-200/80 dark:bg-zinc-800/80"></div>
+        <div class="h-9 w-9 rounded-xl bg-zinc-200/80 dark:bg-zinc-800/80"></div>
+      </div>
+    </div>
+
+    <div class="mx-auto mb-10 h-[52px] w-full max-w-2xl rounded-2xl border border-zinc-200/80 bg-white/60 sm:mb-12 sm:h-14 dark:border-zinc-800 dark:bg-zinc-900/60"></div>
+
+    <div class="mb-10">
+      <div class="mb-3 h-3 w-20 rounded bg-zinc-200/70 dark:bg-zinc-800/70"></div>
+      <div class="grid grid-cols-4 gap-3 sm:grid-cols-6 md:grid-cols-8">
+        {Array.from({ length: 8 }).map(() => (
+          <div class="flex h-[88px] flex-col items-center justify-center rounded-2xl border border-zinc-200/80 bg-white/60 dark:border-zinc-800 dark:bg-zinc-900/50">
+            <div class="mb-2 h-10 w-10 rounded-xl bg-zinc-200/80 dark:bg-zinc-800/80"></div>
+            <div class="h-2.5 w-12 rounded bg-zinc-200/70 dark:bg-zinc-800/70"></div>
+          </div>
+        ))}
+      </div>
+    </div>
+
+    <div class="mb-5 flex gap-2">
+      {Array.from({ length: 5 }).map(() => (
+        <div class="h-7 w-24 rounded-full bg-zinc-200/70 dark:bg-zinc-800/70"></div>
+      ))}
+    </div>
+
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      {Array.from({ length: 8 }).map(() => (
+        <div class="flex h-[76px] items-center gap-3.5 rounded-2xl border border-zinc-200/80 bg-white/60 px-4 dark:border-zinc-800 dark:bg-zinc-900/50">
+          <div class="h-10 w-10 shrink-0 rounded-xl bg-zinc-200/80 dark:bg-zinc-800/80"></div>
+          <div class="min-w-0 flex-1 space-y-2">
+            <div class="h-3 w-24 rounded bg-zinc-200/80 dark:bg-zinc-800/80"></div>
+            <div class="h-2.5 w-40 rounded bg-zinc-200/60 dark:bg-zinc-800/60"></div>
+          </div>
+        </div>
+      ))}
+    </div>
+  </div>
+
+  <DashboardApp client:only="vue" />
+
+  <noscript>
+    <div class="mx-auto max-w-lg p-8 text-center text-sm text-zinc-600">
+      导航应用需要 JavaScript 才能读取本地书签，请启用后刷新。
+    </div>
+  </noscript>
+</BaseLayout>

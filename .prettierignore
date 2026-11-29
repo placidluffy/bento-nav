@@ -1,0 +1,8 @@
+dist/
+node_modules/
+.pnpm-store/
+.astro/
+legacy/
+test-results/
+playwright-report/
+pnpm-lock.yaml

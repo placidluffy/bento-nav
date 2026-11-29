@@ -1,0 +1,170 @@
+{
+  "categories": [
+    {
+      "id": "dev",
+      "name": "开发与代码",
+      "description": "代码托管、前端框架、正则调试与开发者问答，日常写代码最常打开的一批站点。"
+    },
+    {
+      "id": "ops",
+      "name": "云原生与运维",
+      "description": "容器镜像、Kubernetes 文档、CDN 与可观测性平台，覆盖从部署到监控的运维工具链。"
+    },
+    {
+      "id": "ai",
+      "name": "AI 与效率",
+      "description": "对话式 AI、深度推理助手与轻量白板，用来加速编码、写作和架构草图。"
+    },
+    {
+      "id": "docs",
+      "name": "学习与文档",
+      "description": "Web 标准、Go 官方文档、Linux 命令速查等长期可查的技术参考资料。"
+    }
+  ],
+  "links": [
+    {
+      "id": "link-1",
+      "title": "GitHub",
+      "desc": "全球最大的代码托管与开源协作平台",
+      "url": "https://github.com",
+      "icon": "",
+      "categoryId": "dev",
+      "pinned": true
+    },
+    {
+      "id": "link-2",
+      "title": "Docker Hub",
+      "desc": "官方容器镜像仓库与分发中心",
+      "url": "https://hub.docker.com",
+      "icon": "",
+      "categoryId": "ops",
+      "pinned": true
+    },
+    {
+      "id": "link-3",
+      "title": "Kubernetes Docs",
+      "desc": "K8s 生产级容器编排官方文档",
+      "url": "https://kubernetes.io/zh-cn/docs/home/",
+      "icon": "",
+      "categoryId": "ops",
+      "pinned": true
+    },
+    {
+      "id": "link-4",
+      "title": "Cloudflare",
+      "desc": "全球 CDN、DNS 解析与边缘计算平台",
+      "url": "https://dash.cloudflare.com",
+      "icon": "",
+      "categoryId": "ops",
+      "pinned": true
+    },
+    {
+      "id": "link-5",
+      "title": "ChatGPT",
+      "desc": "OpenAI 智能对话与代码辅助助手",
+      "url": "https://chatgpt.com",
+      "icon": "",
+      "categoryId": "ai",
+      "pinned": true
+    },
+    {
+      "id": "link-6",
+      "title": "Claude",
+      "desc": "Anthropic 深度推理与编程助手",
+      "url": "https://claude.ai",
+      "icon": "",
+      "categoryId": "ai",
+      "pinned": true
+    },
+    {
+      "id": "link-7",
+      "title": "Go Dev Docs",
+      "desc": "Go 语言官方文档与标准库检索",
+      "url": "https://pkg.go.dev",
+      "icon": "",
+      "categoryId": "docs",
+      "pinned": true
+    },
+    {
+      "id": "link-8",
+      "title": "Vercel",
+      "desc": "现代前端应用自动化部署与托管",
+      "url": "https://vercel.com",
+      "icon": "",
+      "categoryId": "dev",
+      "pinned": true
+    },
+    {
+      "id": "link-9",
+      "title": "Stack Overflow",
+      "desc": "开发者技术问答与疑难排错社区",
+      "url": "https://stackoverflow.com",
+      "icon": "",
+      "categoryId": "dev",
+      "pinned": false
+    },
+    {
+      "id": "link-10",
+      "title": "Prometheus",
+      "desc": "云原生监控与时间序列告警系统",
+      "url": "https://prometheus.io/docs/introduction/overview/",
+      "icon": "",
+      "categoryId": "ops",
+      "pinned": false
+    },
+    {
+      "id": "link-11",
+      "title": "MDN Web Docs",
+      "desc": "Web 标准、HTML/CSS/JS 权威参考",
+      "url": "https://developer.mozilla.org/zh-CN/",
+      "icon": "",
+      "categoryId": "docs",
+      "pinned": false
+    },
+    {
+      "id": "link-12",
+      "title": "Tailwind CSS",
+      "desc": "原子化 CSS 框架与样式速查手册",
+      "url": "https://tailwindcss.com/docs",
+      "icon": "",
+      "categoryId": "dev",
+      "pinned": false
+    },
+    {
+      "id": "link-13",
+      "title": "Excalidraw",
+      "desc": "极简手绘风格架构图与白板工具",
+      "url": "https://excalidraw.com",
+      "icon": "",
+      "categoryId": "ai",
+      "pinned": false
+    },
+    {
+      "id": "link-14",
+      "title": "Linux Command",
+      "desc": "Linux 常用命令手册与参数速查",
+      "url": "https://wangchujiang.com/linux-command/",
+      "icon": "",
+      "categoryId": "docs",
+      "pinned": false
+    },
+    {
+      "id": "link-15",
+      "title": "Regex101",
+      "desc": "正则表达式在线测试与语法解析器",
+      "url": "https://regex101.com",
+      "icon": "",
+      "categoryId": "dev",
+      "pinned": false
+    },
+    {
+      "id": "link-16",
+      "title": "Grafana Labs",
+      "desc": "可观测性仪表盘与日志可视化平台",
+      "url": "https://grafana.com",
+      "icon": "",
+      "categoryId": "ops",
+      "pinned": false
+    }
+  ]
+}

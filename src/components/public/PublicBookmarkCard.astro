@@ -1,0 +1,65 @@
+---
+import type { LinkItem } from '@/lib/schema';
+import { getDisplayDomain, getFallbackGradient, getFaviconUrl } from '@/lib/search';
+
+interface Props {
+  link: LinkItem;
+  compact?: boolean;
+}
+
+const { link, compact = false } = Astro.props;
+const favicon = getFaviconUrl(link);
+const domain = getDisplayDomain(link.url);
+const gradient = getFallbackGradient(link.title);
+const initial = (link.title || '?').charAt(0).toUpperCase();
+const subtitle = link.desc?.trim() || domain;
+---
+
+<a
+  href={link.url}
+  target="_blank"
+  rel="noopener noreferrer"
+  class:list={[
+    'group relative flex items-center gap-3.5 rounded-2xl border border-zinc-200/85 bg-white/80 p-4 shadow-sm transition-all hover:-translate-y-0.5 hover:border-zinc-300 hover:bg-white hover:shadow-md dark:border-zinc-800/90 dark:bg-zinc-900/70 dark:hover:border-zinc-700 dark:hover:bg-zinc-900',
+    compact ? 'h-[76px] px-4 py-0' : '',
+  ]}
+>
+  <span class="relative flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-zinc-200/70 bg-zinc-100 dark:border-zinc-700/70 dark:bg-zinc-800/90">
+    <span
+      class:list={[
+        'flex h-full w-full items-center justify-center bg-gradient-to-br text-base font-semibold text-white',
+        gradient,
+      ]}
+      aria-hidden="true"
+    >
+      {initial}
+    </span>
+    {favicon && (
+      <img
+        src={favicon}
+        alt={`${link.title} 图标`}
+        width="24"
+        height="24"
+        loading="lazy"
+        decoding="async"
+        referrerpolicy="no-referrer"
+        class="absolute h-6 w-6 object-contain"
+        onerror="this.remove()"
+      />
+    )}
+  </span>
+
+  <span class="min-w-0 flex-1 pr-2">
+    <span class="flex items-center gap-1.5">
+      <span class="truncate text-[15px] font-semibold text-zinc-900 transition-colors group-hover:text-blue-600 dark:text-zinc-100 dark:group-hover:text-blue-400">
+        {link.title}
+      </span>
+      {link.pinned && <span class="h-1.5 w-1.5 shrink-0 rounded-full bg-blue-500" title="已置顶" />}
+    </span>
+    <span class="mt-0.5 block truncate text-xs text-zinc-500 dark:text-zinc-400">{subtitle}</span>
+  </span>
+
+  <span class="hidden shrink-0 items-center gap-1 text-[11px] font-mono text-zinc-400 sm:flex dark:text-zinc-500">
+    {domain}
+  </span>
+</a>
