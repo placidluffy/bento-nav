@@ -124,8 +124,6 @@ PUBLIC_BASE_PATH=/<repo>/ \
 pnpm build
 ```
 
-> 仓库自带的 `deploy-pages.yml` 会自动处理项目页的 base 与站点 URL。
-
 | 变量               | 说明                                                            |
 | ------------------ | --------------------------------------------------------------- |
 | `PUBLIC_SITE_URL`  | 线上完整域名，用于 canonical / sitemap / OG，生产必填。         |
