@@ -1,0 +1,16 @@
+.git
+.github
+.astro
+node_modules
+dist
+.pnpm-store
+test-results
+playwright-report
+docs
+legacy
+tests
+**/.env
+**/.env.*
+!deploy/.env.example
+*.log
+.DS_Store

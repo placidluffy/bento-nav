@@ -86,6 +86,8 @@ pnpm preview      # 预览构建结果
 
 ```text
 data/curated-links.json          # 公开目录 + 默认导航数据
+Dockerfile  docker-compose.yml   # VPS 镜像与生产 compose
+deploy/                          # nginx、VPS 部署脚本与 runbook
 src/pages/                       # Astro 路由（公开页 + 应用壳）
 src/components/public/           # 零 JS 公开卡片
 src/components/app/              # Vue 岛：导航面板、日历、弹窗
@@ -128,6 +130,44 @@ pnpm build
 | ------------------ | --------------------------------------------------------------- |
 | `PUBLIC_SITE_URL`  | 线上完整域名，用于 canonical / sitemap / OG，生产必填。         |
 | `PUBLIC_BASE_PATH` | GitHub Pages 项目页子路径，如 `/bento-nav/`；自定义域名用 `/`。 |
+
+### VPS + Docker + GitHub Actions（推荐生产）
+
+当前仓库已包含 Docker 部署链路：
+
+- `Dockerfile`：Node 构建 → nginx 运行，镜像内只有静态文件。
+- `docker-compose.yml`：VPS 只 pull `ghcr.io/placidluffy/bento-nav`，绑定 `127.0.0.1:8080`。
+- `deploy/nginx.conf`：容器内静态缓存、gzip、安全头。
+- `deploy/nginx-host.conf.example`：宿主机 nginx TLS + 反代示例。
+- `.github/workflows/ci.yml`：`main` push 后测试 → 构建推送 GHCR → SSH 到 VPS 部署。
+
+首次部署、GitHub Secrets、GHCR 可见性、nginx/certbot 配置见 [deploy/README.md](deploy/README.md)。
+
+需要配置的 GitHub 仓库变量/密钥：
+
+| 类型     | 名称                                                                 |
+| -------- | -------------------------------------------------------------------- |
+| Variable | `PUBLIC_SITE_URL`（如 `https://nav.example.com`）                    |
+| Secret   | `VPS_HOST`、`VPS_USER`、`VPS_PORT`、`VPS_SSH_KEY`、`VPS_KNOWN_HOSTS` |
+
+宿主机 nginx 只需配置一次：
+
+```nginx
+location / {
+    proxy_pass http://127.0.0.1:8080;
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-Proto $scheme;
+}
+```
+
+之后日常发布：
+
+```bash
+git push origin main
+```
+
+Actions 会自动完成测试、镜像、VPS 拉取与健康检查。
 
 ### 可选云同步
 

@@ -1,0 +1,8 @@
+services:
+  web:
+    image: bento-nav:local
+    build:
+      context: .
+      args:
+        PUBLIC_SITE_URL: ${PUBLIC_SITE_URL:?set PUBLIC_SITE_URL}
+    pull_policy: build

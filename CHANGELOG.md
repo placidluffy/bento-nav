@@ -11,5 +11,6 @@
 - 根路径应用底部品牌/公开目录快捷栏已移除，界面更干净。
 - 根路径静态骨架、弹窗动态加载、HTTPS Service Worker 缓存；保留 `bento_startpage_data_v1` 并自动迁移到 schema v2。
 - 可选 `/api/state` + Cloudflare KV 云同步（单租户 token）。
+- VPS 生产部署：多阶段 Docker 镜像 + 宿主机 nginx + GHCR + GitHub Actions 自动部署。
 - Vitest 单元测试与 Playwright E2E；公开页 JS 禁用校验。
 - MIT License。
